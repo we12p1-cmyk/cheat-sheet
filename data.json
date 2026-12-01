@@ -29,7 +29,7 @@
       "A member's own \"photo\" field (a link) overrides the pattern for that member.",
       "newMemberPhotosFrom: the pattern isn't used for new members before this date, since a by-district photo source shows the OUTGOING member until it updates."
     ],
-    "photoPattern": "",
+    "photoPattern": "https://webapi.assembly.ca.gov/district-media/assets/members/assembly_member_{dd}.jpg",
     "newMemberPhotosFrom": "2026-12-14"
   },
   "organizations": [
