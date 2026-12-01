@@ -1,0 +1,10 @@
+{
+  "_readme": [
+    "Your site settings. Upload this once, next to index.html and data.json. Updates to those files never touch it.",
+    "photoPattern: paste your photo link between the quotes, with {dd} where the 2-digit district number goes (01 ... 80).",
+    "newMemberPhotosFrom: new members' photos start on this date (YYYY-MM-DD), so the outgoing member's photo isn't shown by mistake.",
+    "Leave a value as \"\" to use the default from data.json."
+  ],
+  "photoPattern": "",
+  "newMemberPhotosFrom": "2026-12-14"
+}
