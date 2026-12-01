@@ -1,0 +1,311 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>California Assembly Cheat Sheet</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible:wght@400;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.css">
+<style>
+:root{
+  --bg:#f5f6f8; --card:#ffffff; --ink:#1b2230; --muted:#5d6678; --line:#dde1e8;
+  --dem:#2456c9; --dem-bg:#e4ecfb; --rep:#bf3030; --rep-bg:#fbe6e6; --vac:#6b7280; --vac-bg:#eceef2;
+  --focus:#111;
+}
+@media (prefers-color-scheme:dark){
+  :root{--bg:#12161d; --card:#1b212b; --ink:#eef1f6; --muted:#9aa4b6; --line:#2d3543;
+  --dem:#7ea2f5; --dem-bg:#1d2a4a; --rep:#f08a8a; --rep-bg:#4a2024; --vac:#a3abbb; --vac-bg:#2a303b; --focus:#fff;}
+}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:"Atkinson Hyperlegible",system-ui,-apple-system,"Segoe UI",sans-serif;font-size:17px;line-height:1.45}
+a{color:inherit}
+:focus-visible{outline:3px solid var(--focus);outline-offset:2px}
+header,main,footer{max-width:960px;margin:0 auto;padding:0 16px}
+header{padding-top:28px;padding-bottom:12px}
+h1{font-size:clamp(1.8rem,5vw,2.6rem);line-height:1.1;margin:0 0 6px;letter-spacing:-.01em}
+.sub{margin:0 0 18px;color:var(--muted);max-width:60ch}
+.tally{display:flex;height:14px;border-radius:7px;overflow:hidden;background:var(--vac-bg);margin-bottom:8px}
+.tally span{display:block;height:100%}
+.tally .d{background:var(--dem)} .tally .r{background:var(--rep)} .tally .v{background:var(--vac)}
+.legend{display:flex;gap:18px;flex-wrap:wrap;font-size:.95rem;margin-bottom:6px}
+.legend b{font-size:1.1rem}
+.bar{position:sticky;top:0;z-index:5;background:var(--bg);border-bottom:1px solid var(--line);padding:10px 0}
+.bar-in{max-width:960px;margin:0 auto;padding:0 16px;display:flex;gap:10px;flex-wrap:wrap;align-items:center}
+input[type=search],select{font:inherit;color:var(--ink);background:var(--card);border:1.5px solid var(--line);border-radius:8px;padding:10px 12px}
+input[type=search]{flex:1 1 240px;min-width:0}
+.chips{display:flex;gap:6px}
+.chip{font:inherit;color:var(--ink);background:var(--card);border:1.5px solid var(--line);border-radius:999px;padding:8px 14px;cursor:pointer}
+.chip[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.count{color:var(--muted);font-size:.95rem;width:100%}
+ul.list{list-style:none;margin:14px 0 0;padding:0;display:grid;gap:8px}
+li.m{display:grid;grid-template-columns:56px 1fr auto;gap:4px 14px;align-items:center;background:var(--card);border:1px solid var(--line);border-left:6px solid var(--vac);border-radius:6px;padding:12px 14px}
+li.m.D{border-left-color:var(--dem)} li.m.R{border-left-color:var(--rep)}
+.dist{font-size:1.7rem;font-weight:700;text-align:center;line-height:1}
+.dist small{display:block;font-size:.7rem;font-weight:400;color:var(--muted);margin-top:3px}
+.name{font-weight:700;font-size:1.1rem}
+.where{color:var(--muted);font-size:.95rem}
+.badge{font-size:.9rem;font-weight:700;padding:4px 10px;border-radius:999px;white-space:nowrap}
+.D .badge{background:var(--dem-bg);color:var(--dem)} .R .badge{background:var(--rep-bg);color:var(--rep)} .V .badge{background:var(--vac-bg);color:var(--vac)}
+.suite{grid-column:2/4;color:var(--muted);font-size:.9rem}
+.empty{padding:30px 0;color:var(--muted)}
+footer{padding-top:28px;padding-bottom:50px;color:var(--muted);font-size:.9rem}
+footer a{color:var(--ink)}
+@media(max-width:520px){li.m{grid-template-columns:48px 1fr}.badge{grid-column:2;justify-self:start}.suite{grid-column:2}}
+
+#mapview{position:relative;margin-top:14px}
+#mapview[hidden],ul.list[hidden]{display:none}
+#map{height:calc(100vh - 170px);min-height:420px;border:1px solid var(--line);border-radius:8px;background:#dfe4ea}
+#maptext{position:absolute;inset:0;z-index:500;display:flex;align-items:center;justify-content:center;text-align:center;padding:20px;background:rgba(245,246,248,.85);color:#1b2230;border-radius:8px}
+#maptext[hidden]{display:none}
+#info{position:absolute;left:12px;bottom:12px;z-index:500;width:min(340px,calc(100% - 24px));background:var(--card);color:var(--ink);border:1px solid var(--line);border-left:6px solid var(--vac);border-radius:8px;padding:12px 14px;box-shadow:0 2px 10px rgba(0,0,0,.25)}
+#info[hidden]{display:none}
+#info.D{border-left-color:var(--dem)} #info.R{border-left-color:var(--rep)}
+#info .name{font-size:1.15rem}
+#info .row{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin:4px 0}
+#info button{font:inherit;color:var(--ink);background:var(--bg);border:1.5px solid var(--line);border-radius:8px;padding:6px 10px;cursor:pointer;margin-top:8px}
+.maplink{font:inherit;font-size:.9rem;color:var(--ink);background:transparent;border:1.5px solid var(--line);border-radius:999px;padding:3px 10px;cursor:pointer;margin-left:10px}
+.legend-map{background:#fff;color:#1b2230;padding:6px 10px;border-radius:6px;font-size:.85rem;line-height:1.5;box-shadow:0 1px 5px rgba(0,0,0,.3)}
+.legend-map i{display:inline-block;width:12px;height:12px;border-radius:2px;margin-right:6px;vertical-align:-1px}
+</style>
+</head>
+<body>
+<header>
+  <h1>California Assembly cheat sheet</h1>
+  <p class="sub">All 80 Assembly members in one place. Members elected in November 2026, who take office December 7, 2026 (2027–28 session). Search by name, county, or district number.</p>
+  <div class="tally" id="tally" role="img" aria-label="Party breakdown"></div>
+  <div class="legend" id="legend"></div>
+</header>
+
+<div class="bar"><div class="bar-in">
+  <div class="chips" role="group" aria-label="View"><button class="chip" data-v="list" aria-pressed="true">List</button><button class="chip" data-v="map" aria-pressed="false">Map</button></div>
+  <input type="search" id="q" placeholder="Search name, county, or district" aria-label="Search members">
+  <div class="chips" role="group" aria-label="Filter by party">
+    <button class="chip" data-p="all" aria-pressed="true">All</button>
+    <button class="chip" data-p="D" aria-pressed="false">Democrats</button>
+    <button class="chip" data-p="R" aria-pressed="false">Republicans</button>
+  </div>
+  <select id="sort" aria-label="Sort members">
+    <option value="d">Sort by district</option>
+    <option value="n">Sort by last name</option>
+  </select>
+  <div class="count" id="count" aria-live="polite"></div>
+</div></div>
+
+<main><ul class="list" id="list"></ul>
+<div id="mapview" hidden><div id="map" role="application" aria-label="Map of California Assembly districts"></div><div id="maptext">Loading district boundaries…</div><aside id="info" hidden aria-live="polite"></aside></div></main>
+
+<footer>
+  <p>Data: 2027–28 membership based on the November 2026 election results as reported by the Secretary of State, the Assembly Democratic Caucus, and news coverage. Returning members come from the Assembly roster (Office of the Chief Clerk). Capitol suites are from the 2025–26 session and may be reassigned; new members show “New member.” Membership changes after elections, special elections, and resignations, so check <a href="https://www.assembly.ca.gov/assemblymembers">assembly.ca.gov</a> for the latest. District boundaries: California Department of Technology (2021 Citizens Redistricting Commission maps). Map data © <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors. Not sure who represents you? Use <a href="https://findyourrep.legislature.ca.gov/">Find Your Rep</a>.</p>
+</footer>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.js"></script>
+<script>
+// [district, name, party (D/R/V), counties, capitol suite]
+const M=[
+[1,"Heather Hadwick","R","Alpine, Amador, El Dorado, Lassen, Modoc, Nevada, Placer, Plumas, Shasta, Sierra, Siskiyou","4730"],
+[2,"Chris Rogers","D","Del Norte, Humboldt, Mendocino, Sonoma, Trinity","5130"],
+[3,"Dom Belza","R","Butte, Glenn, Placer, Sutter, Tehama, Yuba",""],
+[4,"Cecilia M. Aguiar-Curry","D","Colusa, Lake, Napa, Sonoma, Yolo","8210"],
+[5,"Joe Patterson","R","El Dorado, Placer","4530"],
+[6,"Maggy Krell","D","Sacramento","5230"],
+[7,"Amy Slavensky","D","Sacramento",""],
+[8,"David J. Tangipa","R","Calaveras, Fresno, Inyo, Madera, Mariposa, Mono, Tuolumne","4310"],
+[9,"Heath Flora","R","Amador, Calaveras, Sacramento, San Joaquin, Stanislaus","5710"],
+[10,"Stephanie Nguyen","D","Sacramento","5720"],
+[11,"Lori D. Wilson","D","Contra Costa, Sacramento, Solano","8110"],
+[12,"Jackie Elward","D","Marin, San Francisco, Sonoma",""],
+[13,"Rhodesia Ransom","D","San Joaquin","6340"],
+[14,"Buffy Wicks","D","Alameda, Contra Costa","8140"],
+[15,"Anamarie Ávila Farías","D","Contra Costa","6140"],
+[16,"Rebecca Bauer-Kahan","D","Alameda, Contra Costa","5210"],
+[17,"Matt Haney","D","San Francisco","5740"],
+[18,"Mia Bonta","D","Alameda, San Francisco","390"],
+[19,"Catherine Stefani","D","San Francisco, San Mateo","5220"],
+[20,"Liz Ortega","D","Alameda","5120"],
+[21,"Diane Papan","D","San Mateo","4220"],
+[22,"Juan Alanis","R","Merced, Stanislaus","4640"],
+[23,"Marc Berman","D","San Mateo, Santa Clara","8130"],
+[24,"Alex Lee","D","Alameda, Santa Clara","6330"],
+[25,"Ash Kalra","D","Santa Clara","4610"],
+[26,"Patrick J. Ahrens","D","Santa Clara","6110"],
+[27,"Brian Pacheco","D","Fresno, Madera, Merced",""],
+[28,"Gail Pellerin","D","Santa Clara, Santa Cruz","6310"],
+[29,"Robert Rivas","D","Monterey, San Benito, Santa Clara, Santa Cruz","8330"],
+[30,"Dawn Addis","D","Monterey, San Luis Obispo, Santa Cruz","4120"],
+[31,"Annalisa Perea","D","Fresno",""],
+[32,"David Couch","R","Kern, Tulare",""],
+[33,"Hipolito Cerros","D","Fresno, Kings, Tulare",""],
+[34,"Charles Frederick Hughes","R","Kern, Los Angeles, San Bernardino",""],
+[35,"Andrae Gonzales","D","Kern",""],
+[36,"Ida Obeso-Martinez","D","Imperial, Riverside, San Bernardino",""],
+[37,"Gregg Hart","D","San Luis Obispo, Santa Barbara","6230"],
+[38,"Steve Bennett","D","Ventura","4710"],
+[39,"Juan Carrillo","D","Los Angeles, San Bernardino","5610"],
+[40,"Pilar Schiavo","D","Los Angeles","4140"],
+[41,"John Harabedian","D","Los Angeles, San Bernardino","4350"],
+[42,"Deborah Klein Lopez","D","Los Angeles, Ventura",""],
+[43,"Celeste Rodriguez","D","Los Angeles","4320"],
+[44,"Nick Schultz","D","Los Angeles","5150"],
+[45,"James C. Ramos","D","San Bernardino","8310"],
+[46,"Jesse Gabriel","D","Los Angeles, Ventura","8230"],
+[47,"Leila Namvar","D","Riverside, San Bernardino",""],
+[48,"Blanca E. Rubio","D","Los Angeles","5250"],
+[49,"Mike Fong","D","Los Angeles","5650"],
+[50,"Robert Garcia","D","San Bernardino","6240"],
+[51,"Rick Chavez Zbur","D","Los Angeles","4250"],
+[52,"Jessica M. Caloza","D","Los Angeles","5620"],
+[53,"Michelle Rodriguez","D","Los Angeles, San Bernardino","5640"],
+[54,"Mark González","D","Los Angeles","6150"],
+[55,"Isaac G. Bryan","D","Los Angeles","5630"],
+[56,"Lisa Calderon","D","Los Angeles","4650"],
+[57,"Sade Elhawary","D","Los Angeles","6320"],
+[58,"Clarissa Cervantes","D","Riverside, San Bernardino",""],
+[59,"Phillip Chen","R","Orange, San Bernardino","4620"],
+[60,"Corey A. Jackson","D","Riverside","6120"],
+[61,"Tina S. McKinnor","D","Los Angeles","5520"],
+[62,"José Luis Solache, Jr.","D","Los Angeles","5110"],
+[63,"Natasha Johnson","R","Riverside","4520"],
+[64,"Blanca Pacheco","D","Los Angeles, Orange","4510"],
+[65,"Ayanna Davis","D","Los Angeles",""],
+[66,"Paul Seo","D","Los Angeles",""],
+[67,"Mark Pulido","D","Los Angeles, Orange",""],
+[68,"Jessie Lopez","D","Orange",""],
+[69,"Josh Lowenthal","D","Los Angeles","8320"],
+[70,"Paula Swift","D","Orange",""],
+[71,"Kate Sanchez","R","Orange, Riverside","4340"],
+[72,"Chris Kluwe","D","Orange",""],
+[73,"Cottie Petrie-Norris","D","Orange","8120"],
+[74,"Sergio Farias","D","Orange, San Diego",""],
+[75,"Carl DeMaio","R","San Diego","4630"],
+[76,"Darshana R. Patel","D","San Diego","5140"],
+[77,"Tasha Boerner","D","San Diego","4150"],
+[78,"Christopher M. Ward","D","San Diego","6350"],
+[79,"LaShae Sharp-Collins","D","San Diego","4130"],
+[80,"David A. Alvarez","D","San Diego","5320"]
+].map(([d,n,p,c,s])=>({d,n,p,c,s,last:n.replace(/,? Jr\.$/,'').split(' ').slice(-1)[0],
+  key:(n+' '+c+' district '+d+' '+(p==='D'?'democrat':p==='R'?'republican':'vacant')).toLowerCase()
+  .normalize('NFD').replace(/[\u0300-\u036f]/g,'')}));
+
+const PL={D:'Democrat',R:'Republican',V:'Vacant'};
+const $=id=>document.getElementById(id);
+let party='all';
+
+// Party tally
+const cnt={D:0,R:0,V:0};M.forEach(m=>cnt[m.p]++);
+$('tally').innerHTML=['D','R','V'].map(k=>`<span class="${k.toLowerCase()}" style="width:${cnt[k]/M.length*100}%"></span>`).join('');
+$('legend').innerHTML=['D','R','V'].filter(k=>cnt[k]).map(k=>`<span><b>${cnt[k]}</b> ${PL[k]}${k==='V'?' seat':'s'}</span>`).join('');
+
+function esc(s){return s.replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]))}
+
+function render(){
+  const q=$('q').value.trim().toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'');
+  let rows=M.filter(m=>(party==='all'||m.p===party)&&(!q||q.split(/\s+/).every(t=>m.key.includes(t))));
+  rows.sort($('sort').value==='n'?(a,b)=>a.last.localeCompare(b.last)||a.d-b.d:(a,b)=>a.d-b.d);
+  $('count').textContent=`Showing ${rows.length} of ${M.length}`; afterRender(rows);
+  $('list').innerHTML=rows.length?rows.map(m=>`<li class="m ${m.p}">
+    <div class="dist">${m.d}<small>District</small></div>
+    <div><div class="name">${esc(m.n)}</div><div class="where">${esc(m.c)}</div></div>
+    <span class="badge">${PL[m.p]}</span>
+    <div class="suite">${m.s?`Capitol office: Suite ${m.s}`:'New member'}<button class="maplink" data-d="${m.d}">View on map</button></div></li>`).join('')
+    :'<li class="empty">No members match. Try a county name, a last name, or a district number.</li>';
+}
+$('q').addEventListener('input',render);
+$('sort').addEventListener('change',render);
+document.querySelectorAll('.chip').forEach(b=>b.addEventListener('click',()=>{
+  party=b.dataset.p;
+  document.querySelectorAll('.chip').forEach(x=>x.setAttribute('aria-pressed',x===b));
+  render();
+}));
+// ---------- Map ----------
+const SERVICE='https://services3.arcgis.com/uknczv4rpevve42E/arcgis/rest/services/CA_State_Assembly_Districts_and_Memberships_2024_to_2026/FeatureServer/5/query';
+const geoUrl=o=>SERVICE+'?where=1%3D1&outFields=*&outSR=4326&geometryPrecision=5&maxAllowableOffset='+o+'&f=geojson';
+const COLORS={D:'#2456c9',R:'#bf3030',V:'#6b7280'};
+let map,layer,byD={},sel=null,pending=null,view='list',started=false;
+const memberFor=d=>M.find(m=>m.d===d);
+function distNum(f){const p=f.properties||{};const k=Object.keys(p).find(k=>k.toLowerCase()==='district');return k?parseInt(p[k],10):NaN;}
+function pass(m){
+  const q=$('q').value.trim().toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'');
+  return (party==='all'||m.p===party)&&(!q||q.split(/\s+/).every(t=>m.key.includes(t)));
+}
+function styleFor(f){
+  const m=memberFor(distNum(f)),on=m&&pass(m),sl=m&&sel===m.d;
+  return{color:sl?'#111':'#3a3f4b',weight:sl?3:.8,fillColor:m?COLORS[m.p]:'#999',fillOpacity:on?(sl?.75:.5):.07,opacity:on?1:.35};
+}
+function buildLayer(gj){
+  if(layer)map.removeLayer(layer);
+  byD={};
+  layer=L.geoJSON(gj,{style:styleFor,onEachFeature:(f,l)=>{
+    const d=distNum(f),m=memberFor(d);byD[d]=l;
+    if(m)l.bindTooltip('District '+d+': '+m.n,{sticky:true});
+    l.on('click',()=>showDistrict(d,true));
+  }}).addTo(map);
+  if(sel&&byD[sel])byD[sel].bringToFront();
+}
+function renderInfo(d){
+  const m=memberFor(d),box=$('info');
+  if(!m){box.hidden=true;return;}
+  box.className=m.p;box.hidden=false;
+  box.innerHTML='<div class="row"><b>District '+d+'</b><span class="badge">'+PL[m.p]+'</span></div>'+
+    '<div class="name">'+esc(m.n)+'</div><div class="where">'+esc(m.c)+'</div>'+
+    '<div class="suite" style="grid-column:auto">'+(m.s?'Capitol office: Suite '+m.s:'New member')+'</div>'+
+    '<button id="reset">Zoom out to California</button>';
+}
+function showDistrict(d,fit){
+  sel=d;
+  if(layer){layer.setStyle(styleFor);const l=byD[d];if(l){l.bringToFront();if(fit)map.fitBounds(l.getBounds(),{padding:[40,40],maxZoom:13});}}
+  renderInfo(d);
+}
+function resetView(){sel=null;$('info').hidden=true;if(layer){layer.setStyle(styleFor);map.fitBounds(layer.getBounds());}}
+async function loadGeo(){
+  const msg=$('maptext');
+  try{
+    const r=await fetch(geoUrl(0.004));
+    if(!r.ok)throw new Error(r.status);
+    const gj=await r.json();
+    if(!gj.features||!gj.features.length)throw new Error('empty');
+    buildLayer(gj);map.fitBounds(layer.getBounds());msg.hidden=true;
+    if(pending){showDistrict(pending,true);pending=null;}
+    // sharper boundaries for zooming in, swapped in once loaded
+    try{
+      const r2=await fetch(geoUrl(0.0004));const g2=await r2.json();
+      if(g2.features&&g2.features.length)buildLayer(g2);
+    }catch(e){}
+  }catch(e){
+    msg.hidden=false;
+    msg.innerHTML='<div>Couldn’t load district boundaries. Check your connection and reload. If it keeps failing, the data source may have moved: see the <a href="https://gis.data.ca.gov/datasets/California::ca-state-assembly-districts-and-membership-2024-to-2026">state dataset page</a>.</div>';
+  }
+}
+function initMap(){
+  started=true;
+  map=L.map('map',{zoomSnap:.5,minZoom:5}).setView([37.2,-119.5],6);
+  L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png',{maxZoom:18,attribution:'© OpenStreetMap contributors'}).addTo(map);
+  const lg=L.control({position:'bottomright'});
+  lg.onAdd=()=>{const d=L.DomUtil.create('div','legend-map');d.innerHTML='<i style="background:#2456c9"></i>Democrat<br><i style="background:#bf3030"></i>Republican';return d;};
+  lg.addTo(map);
+  loadGeo();
+}
+function setView(v){
+  view=v;
+  document.querySelectorAll('[data-v]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.v===v));
+  $('list').hidden=v==='map';$('mapview').hidden=v!=='map';
+  if(v==='map'){if(!started)initMap();else map.invalidateSize();}
+}
+function afterRender(rows){
+  if(!layer)return;
+  layer.setStyle(styleFor);
+  if(view==='map'&&$('q').value.trim()&&rows.length===1)showDistrict(rows[0].d,true);
+}
+document.querySelectorAll('[data-v]').forEach(b=>b.addEventListener('click',()=>setView(b.dataset.v)));
+$('list').addEventListener('click',e=>{
+  const b=e.target.closest('.maplink');if(!b)return;
+  const d=parseInt(b.dataset.d,10);
+  setView('map');
+  if(layer)showDistrict(d,true);else pending=d;
+});
+$('info').addEventListener('click',e=>{if(e.target.id==='reset')resetView();});
+
+render();
+</script>
+</body>
+</html>
