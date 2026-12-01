@@ -5,6 +5,6 @@
     "newMemberPhotosFrom: new members' photos start on this date (YYYY-MM-DD), so the outgoing member's photo isn't shown by mistake.",
     "Leave a value as \"\" to use the default from data.json."
   ],
-  "photoPattern": "",
+  "photoPattern": "https://webapi.assembly.ca.gov/district-media/assets/members/assembly_member_{dd}.jpg",
   "newMemberPhotosFrom": "2026-12-14"
 }
