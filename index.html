@@ -72,7 +72,7 @@ button.org[aria-pressed=true] .orgmark{box-shadow:0 0 0 2px #fff}
 #ovsum a,#ovsum button{color:var(--ink);font:inherit;font-size:.9rem}
 #ovsum button{background:none;border:0;text-decoration:underline;cursor:pointer;padding:0 0 0 6px}
 #card .endo{display:inline-flex;align-items:center;gap:6px;font-size:.85rem;font-weight:700;padding:2px 10px 2px 4px;border-radius:999px;
-  border:2px solid var(--org,var(--line));background:color-mix(in srgb,var(--org) 10%,var(--panel));margin:0 4px 4px 0}
+  border:2px solid var(--org,var(--line));background:var(--panel);background:color-mix(in srgb,var(--org) 10%,var(--panel));margin:0 4px 4px 0}
 #card .endo .orgmark{width:16px;height:16px}
 #card .endo.on{background:var(--org,var(--ink));color:#fff}
 #ovsum b.orgname{color:var(--org,var(--ink))}
@@ -152,8 +152,9 @@ button.org[aria-pressed=true] .orgmark{box-shadow:0 0 0 2px #fff}
 #card button{font:inherit;font-size:.95rem;color:var(--ink);background:var(--bg);border:1.5px solid var(--line);border-radius:8px;padding:7px 12px;cursor:pointer}
 #card .close{position:absolute;top:8px;right:8px;width:40px;height:40px;padding:0;border-radius:50%;font-size:1.3rem;line-height:1}
 #card.docked .head{padding-right:40px}
-/* Clickable photo on the member card */
-.facebtn{padding:0;border:0;background:none;border-radius:50%;cursor:pointer;flex:none;position:relative}
+/* Clickable photo on the member card (reset the general card-button look so no box shows behind it) */
+.facebtn,#card .facebtn{-webkit-appearance:none;appearance:none;-webkit-tap-highlight-color:transparent;padding:0;border:0;background:none;
+  border-radius:50%;min-height:0;cursor:pointer;flex:none;position:relative}
 .facebtn:hover .face{box-shadow:0 0 0 4px var(--line)}
 .facebtn .ybtag{position:absolute;left:50%;bottom:-6px;transform:translateX(-50%);white-space:nowrap;font-size:.72rem;font-weight:700;
   background:var(--ink);color:var(--panel);border-radius:999px;padding:1px 8px}
@@ -235,6 +236,28 @@ button.org[aria-pressed=true] .orgmark{box-shadow:0 0 0 2px #fff}
   #rosterlist button{padding:9px 8px}
 }
 @media (hover:none){ #card .hint{display:none} }
+/* Touch tablets up to 1024px wide (iPad portrait): card as a bottom sheet, like phones */
+@media (min-width:641px) and (max-width:1024px) and (pointer:coarse){
+  #card,#card.docked{left:0;right:0;top:auto;bottom:0;width:auto;max-height:46vh;transform:none!important;pointer-events:auto;overflow:auto;
+    border-radius:18px 18px 0 0;border-left:0;border-right:0;border-bottom:0;padding:14px 24px calc(18px + env(safe-area-inset-bottom));
+    -webkit-overflow-scrolling:touch}
+  #card::before{content:"";display:block;width:44px;height:5px;border-radius:3px;background:var(--line);margin:-4px auto 10px}
+  #card dl{grid-template-columns:120px 1fr}
+  #roster{max-height:calc(100% - 24px)}
+}
+/* Any touch screen: comfortable tap targets (44pt, Apple's guideline) */
+@media (pointer:coarse){
+  .overlays button.org{min-height:44px}
+  #card .close{width:44px;height:44px}
+  #card button:not(.facebtn){min-height:44px}
+  .ybcats button,.ybbar button{min-height:44px}
+  #ybclose{width:44px;height:44px}
+  #rostertoggle{min-height:48px}
+  #rosterlist button{padding:9px 8px}
+  .leaflet-control-zoom a{width:44px!important;height:44px!important;line-height:44px!important}
+  #sugg li{padding:12px 10px}
+}
+
 </style>
 </head>
 <body>
@@ -564,6 +587,10 @@ makePane("labels", 460, false);
 makePane("pin", 470, false);
 
 const CAN_HOVER = matchMedia("(hover: hover) and (pointer: fine)").matches;
+// Phones, and touch tablets up to 1024px wide (e.g. iPad in portrait): the member card slides up
+// from the bottom and the members box starts folded, so the map stays visible.
+const SHEET_MQ = "(max-width:640px), (max-width:1024px) and (pointer:coarse)";
+const SHEET = () => matchMedia(SHEET_MQ).matches;
 
 // Drag guard: a press that moved more than a few pixels, or that panned the map, is a drag, not a click,
 // so dragging never switches or closes the open district.
@@ -1155,7 +1182,7 @@ function trackMouse(e) {
 }
 function placeCard() {
   const card = $("card");
-  if (card.hidden || matchMedia("(max-width:640px)").matches) return;
+  if (card.hidden || SHEET()) return;
   const w = card.offsetWidth, h = card.offsetHeight, vw = innerWidth, vh = innerHeight, gap = 28, pad = 12;
   const box = $("map").getBoundingClientRect();
   let x, y;
@@ -1203,7 +1230,7 @@ function selectDistrict(d, { zoom = true, pin = null } = {}) {
   renderCard(d);
   const lyr = state.layerByD.get(d);
   if (zoom && lyr) {
-    const wide = !matchMedia("(max-width:640px)").matches;
+    const wide = !SHEET();
     map.flyToBounds(lyr.getBounds(), {
       paddingTopLeft: [rosterPad(), 40],
       paddingBottomRight: wide ? [$("card").offsetWidth + 60, 40] : [20, Math.round(innerHeight * 0.5) + 20],
@@ -1237,7 +1264,7 @@ window.addEventListener("hashchange", () => { const d = districtFromHash(); if (
    ===================================================================== */
 
 const roster = $("roster"), rosterList = $("rosterlist"), rosterQ = $("rosterq");
-const NARROW = () => matchMedia("(max-width:640px)").matches;
+const NARROW = SHEET;
 let rosterLastSel = null;
 
 function setRosterOpen(open) {
