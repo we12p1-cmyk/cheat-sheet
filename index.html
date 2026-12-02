@@ -189,6 +189,18 @@ button.org[aria-pressed=true] .orgmark{box-shadow:0 0 0 2px #fff}
 .ybcard .meta{font-size:.78rem;color:var(--muted)}
 .ybcard .shared{font-size:.74rem;font-weight:700;border-radius:999px;padding:1px 8px;background:var(--bg);border:1px solid var(--line)}
 .ybnote{color:var(--muted);font-size:.9rem;margin:10px 0 0}
+/* Hover preview in the yearbook */
+#ybtip{position:fixed;left:0;top:0;z-index:1300;width:300px;pointer-events:none;background:var(--panel);color:var(--ink);border:1px solid var(--line);
+  border-top:6px solid var(--muted);border-radius:12px;box-shadow:0 12px 32px rgba(0,0,0,.28);padding:12px 14px;font-size:.92rem;line-height:1.4}
+#ybtip[hidden]{display:none}
+#ybtip.D{border-top-color:var(--dem)} #ybtip.R{border-top-color:var(--rep)}
+#ybtip .tn{font-weight:700;font-size:1.08rem;line-height:1.2}
+#ybtip .ts{color:var(--muted);font-size:.86rem;margin:2px 0 8px}
+#ybtip .tl{font-weight:700;font-size:.78rem;letter-spacing:.05em;text-transform:uppercase;color:var(--muted);margin:8px 0 3px}
+#ybtip ul{margin:0;padding-left:1.1em} #ybtip li{margin:0 0 2px}
+#ybtip .endo{display:inline-flex;align-items:center;gap:5px;font-size:.8rem;font-weight:700;padding:1px 8px 1px 3px;border-radius:999px;
+  border:2px solid var(--org,var(--line));background:color-mix(in srgb,var(--org) 10%,var(--panel));margin:0 4px 4px 0}
+#ybtip .endo .orgmark{width:14px;height:14px}
 @media (max-width:640px){
   #yb{padding:0}
   .ybpanel{border-radius:0;height:100%;padding:16px 14px calc(24px + env(safe-area-inset-bottom))}
@@ -265,6 +277,7 @@ button.org[aria-pressed=true] .orgmark{box-shadow:0 0 0 2px #fff}
 <aside id="card" hidden aria-live="polite"></aside>
 <div id="yb" hidden role="dialog" aria-modal="true" aria-labelledby="ybtitle">
   <div class="ybpanel" id="ybpanel"></div>
+  <div id="ybtip" hidden aria-hidden="true"></div>
 </div>
 
 <script src="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.js"></script>
@@ -1403,7 +1416,7 @@ function openYearbook(d, fromTrail) {
   if (mine.length) {
     const count = c => others.filter(o => (o.caucuses || []).includes(c.id)).length;
     html += '<div class="ybcats" role="group" aria-label="Filter by caucus"><span class="lbl2">Caucuses</span>' +
-      '<button type="button" data-ybcat="all" aria-pressed="true">All <span class="n">' + closest.length + "</span></button>" +
+      '<button type="button" data-ybcat="all" aria-pressed="true" title="Everyone connected through at least one caucus, each counted once">All connections <span class="n">' + closest.length + "</span></button>" +
       mine.map(c => '<button type="button" data-ybcat="' + escapeHtml(c.id) + '" aria-pressed="false" title="' + escapeHtml(c.name) + '">' +
         escapeHtml(c.short || c.name) + ' <span class="n">' + count(c) + "</span></button>").join("") + "</div>";
   }
@@ -1423,12 +1436,47 @@ function openYearbook(d, fromTrail) {
     });
     html += '<p class="ybnote">From each caucus\'s own 2025–26 member list; new members will be added when 2027–28 rosters are posted.</p>';
   }
+  hideYbTip();
   ybPanel.innerHTML = html;
   ybPanel.scrollTop = 0;
   yb.hidden = false;
   document.body.style.overflow = "hidden";
   $("ybclose").focus({ preventScroll: true });
 }
+
+// Hover preview (mouse only): who this colleague is, and what they share with the person you're viewing.
+const ybTip = $("ybtip");
+function showYbTip(btn) {
+  const o = byDistrict.get(+btn.dataset.yb), me = byDistrict.get(+ybPanel.dataset.d);
+  if (!o || !me) return;
+  const shared = sharedWith(me, o).map(caucusName);
+  const endo = (o.endorsedBy || []).map(id => ORGS.find(x => x.id === id)).filter(Boolean)
+    .map(g => '<span class="endo"' + orgStyle(g) + ">" + orgMark(g) + escapeHtml(g.short || g.name) + "</span>").join("");
+  ybTip.className = o.party;
+  ybTip.innerHTML =
+    '<div class="tn">' + escapeHtml(o.name) + "</div>" +
+    '<div class="ts">District ' + o.d + " · " + PARTY[o.party] + " · " + escapeHtml(o.counties) + (o.isNew ? " · New member" : "") + "</div>" +
+    '<div class="tl">Shared with ' + escapeHtml(me.name) + "</div>" +
+    (shared.length ? "<ul>" + shared.map(n => "<li>" + escapeHtml(n) + "</li>").join("") + "</ul>" : '<div class="ts">No caucuses in common</div>') +
+    (o.caucuses && o.caucuses.length > shared.length ? '<div class="tl">Their other caucuses</div><div>' +
+      escapeHtml(o.caucuses.filter(id => !(me.caucuses || []).includes(id)).map(id => (CAUCUSES.find(c => c.id === id) || {}).short || id).join(", ")) + "</div>" : "") +
+    (endo ? '<div class="tl">Endorsed by</div><div>' + endo + "</div>" : "");
+  ybTip.hidden = false;
+  const r = btn.getBoundingClientRect(), w = ybTip.offsetWidth, h = ybTip.offsetHeight, pad = 10;
+  let x = r.right + pad, y = r.top;
+  if (x + w > innerWidth - pad) x = r.left - w - pad;           // no room on the right: flip left
+  x = Math.max(pad, Math.min(x, innerWidth - w - pad));
+  y = Math.max(pad, Math.min(y, innerHeight - h - pad));
+  ybTip.style.transform = "translate(" + Math.round(x) + "px," + Math.round(y) + "px)";
+}
+function hideYbTip() { ybTip.hidden = true; }
+ybPanel.addEventListener("mouseover", e => {
+  if (!CAN_HOVER) return;
+  const btn = e.target.closest(".ybcard");
+  if (btn) showYbTip(btn); else hideYbTip();
+});
+ybPanel.addEventListener("mouseleave", hideYbTip);
+ybPanel.addEventListener("scroll", hideYbTip, { passive: true });
 
 // Caucus chips: "all" shows every section; a caucus shows only that caucus's colleagues.
 function showYbCat(id) {
@@ -1437,6 +1485,7 @@ function showYbCat(id) {
 }
 
 function closeYearbook() {
+  hideYbTip();
   yb.hidden = true;
   document.body.style.overflow = "";
   delete ybPanel.dataset.d;
