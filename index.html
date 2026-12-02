@@ -638,18 +638,29 @@ const orgStyle = o => o.color ? ' style="--org:' + escapeHtml(o.color) + '"' : "
 const NEW_OVERLAY = { id: "__new", name: "New members", short: "New members", color: "#a16207",
                       summary: "take office December 7, 2026" };
 const endorsed = (m, org) => !!(m && (org === NEW_OVERLAY.id ? m.isNew : Array.isArray(m.endorsedBy) && m.endorsedBy.includes(org)));
+// Darken a hex color: f = how much of the original brightness to keep.
+function shade(hex, f) {
+  let h = String(hex).trim().replace("#", "");
+  if (h.length === 3) h = h.replace(/./g, c => c + c);
+  if (!/^[0-9a-f]{6}$/i.test(h)) return hex;
+  const n = parseInt(h, 16);
+  return "#" + [16, 8, 0].map(b => Math.round(((n >> b) & 255) * f).toString(16).padStart(2, "0")).join("");
+}
 function styleFor(d) {
   const m = byDistrict.get(d);
   const off = state.overlay && !endorsed(m, state.overlay);
   const fill = off ? "#9aa1ab" : m ? COLORS[m.party] : "#888";
   // White borders between districts; faded (non-highlighted) districts get soft gray edges so their shapes stay readable.
+  if (state.overlay && state.selected != null && d !== state.selected && d !== state.hovered)
+    return { fillColor: shade(fill, 0.45), fillOpacity: off ? 0.45 : 0.62, color: COLORS.districtLineFaded, weight: 1, opacity: 0.6 };
   if (state.overlay && d !== state.selected && d !== state.hovered)
     return off ? { fillColor: fill, fillOpacity: 0.2, color: COLORS.districtLineFaded, weight: 1.1, opacity: 0.55 }
                : { fillColor: fill, fillOpacity: 0.68, color: COLORS.districtLine, weight: 2.2, opacity: 1 };
   if (d === state.selected) return { fillColor: fill, fillOpacity: 0.6, color: COLORS.ink, weight: 4, opacity: 1 };
   if (d === state.hovered) return { fillColor: fill, fillOpacity: 0.75, color: COLORS.ink, weight: 3, opacity: 1 };
   const dim = state.selected != null;
-  return dim ? { fillColor: fill, fillOpacity: 0.24, color: COLORS.districtLineFaded, weight: 1.1, opacity: 0.5 }
+  // With a district open, the districts around it are shaded darker so the open one stands out.
+  return dim ? { fillColor: shade(fill, 0.45), fillOpacity: 0.62, color: COLORS.districtLineFaded, weight: 1, opacity: 0.6 }
              : { fillColor: fill, fillOpacity: 0.6, color: COLORS.districtLine, weight: 2, opacity: 1 };
 }
 function restyle() {
@@ -1091,11 +1102,28 @@ function labelSpots(poly, want) {
   return out;
 }
 
+// Offshore islands, as [west, south, east, north] boxes.
+const ISLANDS = [
+  [-118.65, 33.28, -118.27, 33.50],   // Santa Catalina
+  [-118.65, 32.78, -118.30, 33.05],   // San Clemente
+  [-120.50, 33.85, -119.30, 34.10],   // San Miguel, Santa Rosa, Santa Cruz, Anacapa
+  [-119.60, 33.20, -118.95, 33.50],   // San Nicolas, Santa Barbara Island
+  [-123.10, 37.65, -122.95, 37.80],   // Farallones
+];
+function isIsland(poly) {
+  let w = 180, s = 90, e = -180, n = -90;
+  poly[0].forEach(([x, y]) => { if (x < w) w = x; if (x > e) e = x; if (y < s) s = y; if (y > n) n = y; });
+  return ISLANDS.some(([bw, bs, be, bn]) => w >= bw && e <= be && s >= bs && n <= bn);
+}
 function buildDistrictLabels() {
   districtLabels.forEach(l => { if (map.hasLayer(l.marker)) map.removeLayer(l.marker); });
   const areaOf = p => ringArea(p[0]) - p.slice(1).reduce((a, h) => a + ringArea(h), 0);
   districtLabels = state.districts.map(x => {
-    const biggest = x.polys.reduce((a, p) => areaOf(p) > areaOf(a) ? p : a, x.polys[0]);
+    // Put the number on the mainland: offshore islands (Catalina, the Channel Islands) only get it
+    // if the district has nothing else.
+    const main = x.polys.filter(p => !isIsland(p));
+    const pool = main.length ? main : x.polys;
+    const biggest = pool.reduce((a, p) => areaOf(p) > areaOf(a) ? p : a, pool[0]);
     const spots = labelSpots(biggest, 6).map(([lng, lat]) => L.latLng(lat, lng));
     return {
       d: x.d, area: x.polys.reduce((a, p) => a + areaOf(p), 0), spots,
