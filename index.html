@@ -169,6 +169,14 @@ button.org[aria-pressed=true] .orgmark{box-shadow:0 0 0 2px #fff}
 .ybbar button{font:inherit;font-size:.92rem;color:var(--ink);background:var(--bg);border:1.5px solid var(--line);border-radius:8px;padding:6px 12px;cursor:pointer}
 #ybclose{position:absolute;top:12px;right:12px;width:42px;height:42px;border-radius:50%;font:inherit;font-size:1.4rem;line-height:1;color:var(--ink);background:var(--bg);border:1.5px solid var(--line);cursor:pointer}
 .ybsec{margin-top:22px}
+.ybsec[hidden]{display:none}
+.ybcats{display:flex;flex-wrap:wrap;gap:8px;margin:14px 0 0;padding:12px 0 2px;border-top:1px solid var(--line)}
+.ybcats .lbl2{width:100%;font-size:.82rem;font-weight:700;letter-spacing:.05em;text-transform:uppercase;color:var(--muted)}
+.ybcats button{font:inherit;font-size:.92rem;font-weight:700;color:var(--ink);background:var(--bg);border:1.5px solid var(--line);border-radius:999px;
+  padding:6px 14px;cursor:pointer;display:inline-flex;align-items:center;gap:7px;-webkit-tap-highlight-color:transparent}
+.ybcats button:hover{border-color:var(--ink)}
+.ybcats button[aria-pressed=true]{background:var(--ink);color:var(--panel);border-color:var(--ink)}
+.ybcats .n{font-weight:400;font-size:.82rem;opacity:.8}
 .ybsec h3{margin:0 0 10px;font-size:1.05rem;display:flex;flex-wrap:wrap;align-items:baseline;gap:2px 8px;border-bottom:1px solid var(--line);padding-bottom:6px}
 .ybsec h3 small{color:var(--muted);font-weight:400;font-size:.88rem}
 .ybgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(118px,1fr));gap:14px 10px}
@@ -1258,17 +1266,24 @@ function openYearbook(d, fromTrail) {
     "</div></div>" +
     '<div class="ybbar">' + (back ? '<button type="button" data-ybback>&larr; Back to ' + escapeHtml(back.name) + "</button>" : "") +
       '<button type="button" data-ybmap="' + m.d + '">Show on map</button></div>';
+  if (mine.length) {
+    const count = c => others.filter(o => (o.caucuses || []).includes(c.id)).length;
+    html += '<div class="ybcats" role="group" aria-label="Filter by caucus"><span class="lbl2">Caucuses</span>' +
+      '<button type="button" data-ybcat="all" aria-pressed="true">All <span class="n">' + closest.length + "</span></button>" +
+      mine.map(c => '<button type="button" data-ybcat="' + escapeHtml(c.id) + '" aria-pressed="false" title="' + escapeHtml(c.name) + '">' +
+        escapeHtml(c.short || c.name) + ' <span class="n">' + count(c) + "</span></button>").join("") + "</div>";
+  }
 
   if (!mine.length) {
     html += '<p class="ybnote">' + (m.isNew
       ? "New member: caucus rosters for the 2027–28 session haven't been posted yet."
       : "Not listed on any of the caucus rosters collected so far.") + "</p>";
   } else {
-    if (top.length) html += '<section class="ybsec"><h3>Most shared caucuses <small>colleagues in 2 or more of the same caucuses</small></h3>' +
+    if (top.length) html += '<section class="ybsec" data-cat="top"><h3>Most shared caucuses <small>colleagues in 2 or more of the same caucuses</small></h3>' +
       '<div class="ybgrid">' + top.map(x => ybCard(x.o, x.n)).join("") + "</div></section>";
     mine.forEach(c => {
       const fellows = others.filter(o => (o.caucuses || []).includes(c.id)).sort((a, b) => a.d - b.d);
-      html += '<section class="ybsec"><h3>' + escapeHtml(c.name) + " <small>" + fellows.length + " colleague" + (fellows.length === 1 ? "" : "s") + "</small></h3>" +
+      html += '<section class="ybsec" data-cat="' + escapeHtml(c.id) + '"><h3>' + escapeHtml(c.name) + " <small>" + fellows.length + " colleague" + (fellows.length === 1 ? "" : "s") + "</small></h3>" +
         (fellows.length ? '<div class="ybgrid">' + fellows.map(o => ybCard(o)).join("") + "</div>" : '<p class="ybnote">No other members listed yet.</p>') +
         "</section>";
     });
@@ -1281,6 +1296,12 @@ function openYearbook(d, fromTrail) {
   $("ybclose").focus({ preventScroll: true });
 }
 
+// Caucus chips: "all" shows every section; a caucus shows only that caucus's colleagues.
+function showYbCat(id) {
+  ybPanel.querySelectorAll("[data-ybcat]").forEach(b => b.setAttribute("aria-pressed", String(b.dataset.ybcat === id)));
+  ybPanel.querySelectorAll(".ybsec").forEach(sec => { sec.hidden = id !== "all" && sec.dataset.cat !== id; });
+}
+
 function closeYearbook() {
   yb.hidden = true;
   document.body.style.overflow = "";
@@ -1291,6 +1312,8 @@ function closeYearbook() {
 
 yb.addEventListener("click", e => {
   if (e.target === yb || e.target.closest("#ybclose")) { closeYearbook(); return; }
+  const cat = e.target.closest("[data-ybcat]");
+  if (cat) { showYbCat(cat.dataset.ybcat); return; }
   const card = e.target.closest("[data-yb]"), back = e.target.closest("[data-ybback]"), mapBtn = e.target.closest("[data-ybmap]");
   if (card) openYearbook(+card.dataset.yb);
   else if (back) openYearbook(ybTrail.pop(), true);
