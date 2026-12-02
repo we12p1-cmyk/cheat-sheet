@@ -717,6 +717,13 @@ async function loadOcean() {
   const polys = geoms.flatMap(g => g.type === "Polygon" ? [g.coordinates] : g.coordinates);
 
   const holes = [];
+  // Land outline near California, used to keep district numbers off the water.
+  landRings = polys.map(p => clipRing(p[0].slice(0, -1), LAND_BOX)).filter(r => r.length > 2).map(r => {
+    let w = 180, s = 90, e = -180, n = -90;
+    r.forEach(([x, y]) => { if (x < w) w = x; if (x > e) e = x; if (y < s) s = y; if (y > n) n = y; });
+    return { r, bbox: [w, s, e, n] };
+  });
+  if (districtLabels.length) { try { buildDistrictLabels(); } catch (e) { console.warn("District numbers not updated.", e); } }
   polys.forEach(p => {
     const ring = clipRing(p[0].slice(0, -1), OCEAN_BOX);
     if (ring.length > 2) holes.push(ring.map(([x, y]) => [y, x]));
@@ -944,13 +951,21 @@ function updateCityLines() {
 }
 
 /* ---------- District numbers on the map ----------
-   Each number sits at a well-inside point of its district. Size grows with zoom. Where numbers
-   would overlap, bigger districts win and smaller ones hide until you zoom in; the hovered and
-   open districts always show theirs. City names are placed around them. */
-let districtLabels = [], districtLabelRects = [];
+   Each district gets a few candidate spots: on land (never in the ocean or a bay), well inside the
+   district, spread apart. Numbers never overlap: if a district's best spot is taken, the next spot is
+   tried, and only if none fit is the number hidden until you zoom in. Bigger districts are placed
+   first; the hovered and open districts always show theirs. Size grows with zoom. */
+let districtLabels = [], districtLabelRects = [], districtLabelsBound = false;
+let landRings = [];   // filled when the coastline loads
+const LAND_BOX = { west: -125.5, south: 32.0, east: -113.5, north: 42.5 };
 
-// A point well inside a polygon (approximate "pole of inaccessibility"), coordinates [lng, lat].
-function insidePoint(poly) {
+function onLand(x, y) {
+  if (!landRings.length) return true;   // coastline not loaded yet: don't block anything
+  return landRings.some(({ r, bbox: [w, s, e, n] }) => x >= w && x <= e && y >= s && y <= n && inRing(x, y, r));
+}
+
+// Candidate label spots for one polygon, best first. Coordinates [lng, lat].
+function labelSpots(poly, want) {
   const ring = poly[0];
   let w = 180, s = 90, e = -180, n = -90;
   ring.forEach(([x, y]) => { if (x < w) w = x; if (x > e) e = x; if (y < s) s = y; if (y > n) n = y; });
@@ -966,66 +981,94 @@ function insidePoint(poly) {
         if (d < best) best = d;
       }
     });
-    return best;
+    return Math.sqrt(best);
   };
-  // Score: room to the nearest edge, with a small pull toward the middle so long thin districts
-  // get their number in the middle rather than at one end.
+  // Score: room to the nearest edge, with a small pull toward the middle (so long thin districts
+  // get their number mid-way rather than at one end).
   const cx = (w + e) / 2, cy = (s + n) / 2;
-  const score = (x, y) => Math.sqrt(edgeDist(x, y)) - 0.12 * Math.hypot((x - cx) * k, y - cy);
-  let best = null, bestS = -Infinity;
-  const N = 24;
+  const N = 24, pts = [];
   for (let i = 0; i < N; i++) for (let j = 0; j < N; j++) {
     const x = w + (e - w) * (i + 0.5) / N, y = s + (n - s) * (j + 0.5) / N;
     if (!inPolygon(x, y, poly)) continue;
-    const sc = score(x, y);
-    if (sc > bestS) { bestS = sc; best = [x, y]; }
+    pts.push({ x, y, sc: edgeDist(x, y) - 0.12 * Math.hypot((x - cx) * k, y - cy) });
   }
-  if (best) {   // refine around the best grid point
-    const sx = (e - w) / N, sy = (n - s) / N, b0 = best;
-    for (let i = -4; i <= 4; i++) for (let j = -4; j <= 4; j++) {
-      const x = b0[0] + sx * i / 4, y = b0[1] + sy * j / 4;
-      if (!inPolygon(x, y, poly)) continue;
-      const sc = score(x, y);
-      if (sc > bestS) { bestS = sc; best = [x, y]; }
-    }
+  pts.sort((a, b) => b.sc - a.sc);
+  // Keep the best spots that are on land (checked lazily: it's the slow part). If any spot was in the
+  // water, this is a coastal district: re-score its land spots so they also keep away from the shore.
+  let land = [], wet = false;
+  for (const pt of pts) {
+    if (land.length >= 40) break;
+    if (onLand(pt.x, pt.y)) land.push(pt); else wet = true;
   }
-  return best || [(w + e) / 2, (s + n) / 2];
+  if (wet && land.length) {
+    const coast = landRings.filter(({ bbox: [bw, bs, be, bn] }) => be >= w - 0.5 && bw <= e + 0.5 && bn >= s - 0.5 && bs <= n + 0.5);
+    land.forEach(pt => {
+      let c = Infinity;
+      coast.forEach(({ r }) => {
+        for (let i = 0, j = r.length - 1; i < r.length; j = i++) {
+          const ax = r[j][0] * k, ay = r[j][1], bx = r[i][0] * k, by = r[i][1], px = pt.x * k, py = pt.y;
+          const dx = bx - ax, dy = by - ay, L2 = dx * dx + dy * dy;
+          const t = L2 ? Math.max(0, Math.min(1, ((px - ax) * dx + (py - ay) * dy) / L2)) : 0;
+          const qx = ax + t * dx - px, qy = ay + t * dy - py, d = qx * qx + qy * qy;
+          if (d < c) c = d;
+        }
+      });
+      pt.sc = Math.min(edgeDist(pt.x, pt.y), Math.sqrt(c)) - 0.12 * Math.hypot((pt.x - cx) * k, pt.y - cy);
+    });
+    land.sort((a, b) => b.sc - a.sc);
+  }
+  // Spread the chosen spots apart so the alternatives are genuinely different places.
+  const minGap = Math.max((e - w) * k, n - s) / 6, out = [];
+  for (const pt of land) {
+    if (out.length >= want) break;
+    if (out.some(o => Math.hypot((o[0] - pt.x) * k, o[1] - pt.y) < minGap)) continue;
+    out.push([pt.x, pt.y]);
+  }
+  if (!out.length && pts.length) out.push([pts[0].x, pts[0].y]);   // nothing on land found: best spot anyway
+  if (!out.length) out.push([cx, cy]);
+  return out;
 }
 
 function buildDistrictLabels() {
+  districtLabels.forEach(l => { if (map.hasLayer(l.marker)) map.removeLayer(l.marker); });
+  const areaOf = p => ringArea(p[0]) - p.slice(1).reduce((a, h) => a + ringArea(h), 0);
   districtLabels = state.districts.map(x => {
-    const areaOf = p => ringArea(p[0]) - p.slice(1).reduce((a, h) => a + ringArea(h), 0);
     const biggest = x.polys.reduce((a, p) => areaOf(p) > areaOf(a) ? p : a, x.polys[0]);
-    const [lng, lat] = insidePoint(biggest);
+    const spots = labelSpots(biggest, 6).map(([lng, lat]) => L.latLng(lat, lng));
     return {
-      d: x.d, area: x.polys.reduce((a, p) => a + areaOf(p), 0), latlng: L.latLng(lat, lng),
-      marker: L.marker([lat, lng], { pane: "labels", interactive: false, keyboard: false,
+      d: x.d, area: x.polys.reduce((a, p) => a + areaOf(p), 0), spots,
+      marker: L.marker(spots[0], { pane: "labels", interactive: false, keyboard: false,
         icon: L.divIcon({ className: "lbl dnum", html: "<span>" + x.d + "</span>", iconSize: [0, 0] }) })
     };
   }).sort((a, b) => b.area - a.area);
   updateDistrictLabels();
-  map.on("zoomend moveend", updateDistrictLabels);
+  if (!districtLabelsBound) { map.on("zoomend moveend", updateDistrictLabels); districtLabelsBound = true; }
 }
 
 function updateDistrictLabels() {
   if (!districtLabels.length) return;
   const z = map.getZoom(), size = map.getSize();
-  const fs = Math.round(Math.max(11, Math.min(30, 11 + (z - 5.5) * 3.2)));   // font size grows with zoom
+  const fs = Math.round(Math.max(10, Math.min(22, 10 + (z - 5.5) * 2.3)));   // font size grows with zoom
   const focus = [state.selected, state.hovered].filter(d => d != null);
   const order = districtLabels.slice().sort((a, b) => (focus.includes(b.d) ? 1 : 0) - (focus.includes(a.d) ? 1 : 0));
   const placed = [];
+  const clear = r => !placed.some(q => r[0] < q[2] && r[2] > q[0] && r[1] < q[3] && r[3] > q[1]);
   order.forEach(l => {
-    let show = false;
-    const p = map.latLngToContainerPoint(l.latlng);
-    if (p.x > -40 && p.y > -40 && p.x < size.x + 40 && p.y < size.y + 40) {
-      const w = String(l.d).length * fs * 0.62 + 8, h = fs + 6;
+    const w = String(l.d).length * fs * 0.62 + 6, h = fs + 4;
+    let spot = null, rect = null;
+    for (const ll of l.spots) {
+      const p = map.latLngToContainerPoint(ll);
+      if (p.x < -40 || p.y < -40 || p.x > size.x + 40 || p.y > size.y + 40) continue;
       const r = [p.x - w / 2, p.y - h / 2, p.x + w / 2, p.y + h / 2];
-      if (focus.includes(l.d) || !placed.some(q => r[0] < q[2] && r[2] > q[0] && r[1] < q[3] && r[3] > q[1])) { placed.push(r); show = true; }
+      if (clear(r)) { spot = ll; rect = r; break; }
     }
-    if (show && !map.hasLayer(l.marker)) l.marker.addTo(map);
-    if (!show && map.hasLayer(l.marker)) map.removeLayer(l.marker);
-    const el = show && l.marker.getElement();
-    if (el && el.firstChild) el.firstChild.style.fontSize = fs + "px";
+    if (spot) {
+      placed.push(rect);
+      l.marker.setLatLng(spot);
+      if (!map.hasLayer(l.marker)) l.marker.addTo(map);
+      const el = l.marker.getElement();
+      if (el && el.firstChild) el.firstChild.style.fontSize = fs + "px";
+    } else if (map.hasLayer(l.marker)) map.removeLayer(l.marker);
   });
   districtLabelRects = placed;
 }
