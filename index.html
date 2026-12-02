@@ -118,6 +118,8 @@ button.org[aria-pressed=true] .orgmark{box-shadow:0 0 0 2px #fff}
 .lbl.group span{font-size:13px;letter-spacing:.08em}
 .lbl.city span{font-size:12.5px;font-weight:700;color:var(--ink);text-shadow:0 0 3px var(--panel),0 0 3px var(--panel),0 0 2px var(--panel)}
 .lbl.city.big span{font-size:14.5px;font-weight:700}
+.lbl.dnum span{font-weight:700;color:var(--ink);line-height:1;letter-spacing:-.01em;
+  text-shadow:0 0 3px var(--panel),0 0 3px var(--panel),0 0 2px var(--panel),0 0 1px var(--panel)}
 
 /* Member card: follows the cursor while hovering, docks beside the map when a district is selected */
 #card{position:fixed;left:0;top:0;z-index:1000;width:min(500px,calc(100vw - 24px));max-height:calc(100vh - 140px);overflow:hidden;
@@ -590,6 +592,7 @@ function styleFor(d) {
 }
 function restyle() {
   updateRoster();
+  if (districtLabels.length) { const k = state.selected + "|" + state.hovered; if (k !== restyle.lastFocus) { restyle.lastFocus = k; try { updateDistrictLabels(); } catch (e) {} } }
   updateCityLines();
   state.districts.forEach(x => x.layer.setStyle(styleFor(x.d)));
   [state.hovered, state.selected].forEach(d => { if (d != null && state.layerByD.has(d)) state.layerByD.get(d).bringToFront(); });
@@ -939,8 +942,96 @@ function updateCityLines() {
     });
   });
 }
+
+/* ---------- District numbers on the map ----------
+   Each number sits at a well-inside point of its district. Size grows with zoom. Where numbers
+   would overlap, bigger districts win and smaller ones hide until you zoom in; the hovered and
+   open districts always show theirs. City names are placed around them. */
+let districtLabels = [], districtLabelRects = [];
+
+// A point well inside a polygon (approximate "pole of inaccessibility"), coordinates [lng, lat].
+function insidePoint(poly) {
+  const ring = poly[0];
+  let w = 180, s = 90, e = -180, n = -90;
+  ring.forEach(([x, y]) => { if (x < w) w = x; if (x > e) e = x; if (y < s) s = y; if (y > n) n = y; });
+  const k = Math.cos(((s + n) / 2) * Math.PI / 180);   // squash longitude so distances are fair
+  const edgeDist = (x, y) => {
+    let best = Infinity;
+    poly.forEach(r => {
+      for (let i = 0, j = r.length - 1; i < r.length; j = i++) {
+        const ax = r[j][0] * k, ay = r[j][1], bx = r[i][0] * k, by = r[i][1], px = x * k, py = y;
+        const dx = bx - ax, dy = by - ay, L2 = dx * dx + dy * dy;
+        const t = L2 ? Math.max(0, Math.min(1, ((px - ax) * dx + (py - ay) * dy) / L2)) : 0;
+        const qx = ax + t * dx - px, qy = ay + t * dy - py, d = qx * qx + qy * qy;
+        if (d < best) best = d;
+      }
+    });
+    return best;
+  };
+  // Score: room to the nearest edge, with a small pull toward the middle so long thin districts
+  // get their number in the middle rather than at one end.
+  const cx = (w + e) / 2, cy = (s + n) / 2;
+  const score = (x, y) => Math.sqrt(edgeDist(x, y)) - 0.12 * Math.hypot((x - cx) * k, y - cy);
+  let best = null, bestS = -Infinity;
+  const N = 24;
+  for (let i = 0; i < N; i++) for (let j = 0; j < N; j++) {
+    const x = w + (e - w) * (i + 0.5) / N, y = s + (n - s) * (j + 0.5) / N;
+    if (!inPolygon(x, y, poly)) continue;
+    const sc = score(x, y);
+    if (sc > bestS) { bestS = sc; best = [x, y]; }
+  }
+  if (best) {   // refine around the best grid point
+    const sx = (e - w) / N, sy = (n - s) / N, b0 = best;
+    for (let i = -4; i <= 4; i++) for (let j = -4; j <= 4; j++) {
+      const x = b0[0] + sx * i / 4, y = b0[1] + sy * j / 4;
+      if (!inPolygon(x, y, poly)) continue;
+      const sc = score(x, y);
+      if (sc > bestS) { bestS = sc; best = [x, y]; }
+    }
+  }
+  return best || [(w + e) / 2, (s + n) / 2];
+}
+
+function buildDistrictLabels() {
+  districtLabels = state.districts.map(x => {
+    const areaOf = p => ringArea(p[0]) - p.slice(1).reduce((a, h) => a + ringArea(h), 0);
+    const biggest = x.polys.reduce((a, p) => areaOf(p) > areaOf(a) ? p : a, x.polys[0]);
+    const [lng, lat] = insidePoint(biggest);
+    return {
+      d: x.d, area: x.polys.reduce((a, p) => a + areaOf(p), 0), latlng: L.latLng(lat, lng),
+      marker: L.marker([lat, lng], { pane: "labels", interactive: false, keyboard: false,
+        icon: L.divIcon({ className: "lbl dnum", html: "<span>" + x.d + "</span>", iconSize: [0, 0] }) })
+    };
+  }).sort((a, b) => b.area - a.area);
+  updateDistrictLabels();
+  map.on("zoomend moveend", updateDistrictLabels);
+}
+
+function updateDistrictLabels() {
+  if (!districtLabels.length) return;
+  const z = map.getZoom(), size = map.getSize();
+  const fs = Math.round(Math.max(11, Math.min(30, 11 + (z - 5.5) * 3.2)));   // font size grows with zoom
+  const focus = [state.selected, state.hovered].filter(d => d != null);
+  const order = districtLabels.slice().sort((a, b) => (focus.includes(b.d) ? 1 : 0) - (focus.includes(a.d) ? 1 : 0));
+  const placed = [];
+  order.forEach(l => {
+    let show = false;
+    const p = map.latLngToContainerPoint(l.latlng);
+    if (p.x > -40 && p.y > -40 && p.x < size.x + 40 && p.y < size.y + 40) {
+      const w = String(l.d).length * fs * 0.62 + 8, h = fs + 6;
+      const r = [p.x - w / 2, p.y - h / 2, p.x + w / 2, p.y + h / 2];
+      if (focus.includes(l.d) || !placed.some(q => r[0] < q[2] && r[2] > q[0] && r[1] < q[3] && r[3] > q[1])) { placed.push(r); show = true; }
+    }
+    if (show && !map.hasLayer(l.marker)) l.marker.addTo(map);
+    if (!show && map.hasLayer(l.marker)) map.removeLayer(l.marker);
+    const el = show && l.marker.getElement();
+    if (el && el.firstChild) el.firstChild.style.fontSize = fs + "px";
+  });
+  districtLabelRects = placed;
+}
+
 function updateCityLabels() {
-  const z = map.getZoom(), size = map.getSize(), placed = [];
+  const z = map.getZoom(), size = map.getSize(), placed = districtLabelRects.slice();   // keep clear of district numbers
   const minArea = z < 6.5 ? 600 : z < 7.5 ? 150 : z < 8.5 ? 40 : z < 9.5 ? 10 : z < 10.5 ? 2 : 0;
   cityLabels.forEach(c => {
     let show = false;
@@ -1481,6 +1572,7 @@ function drawTally() {
 
   try {
     await loadDistricts();
+    try { buildDistrictLabels(); } catch (e) { console.warn("District numbers not shown.", e); }
     $("notice").hidden = true;
     loadCities();
     if (state.pendingSelect) { const p = state.pendingSelect; state.pendingSelect = null; selectDistrict(p.d, p); }
