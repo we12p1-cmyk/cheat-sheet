@@ -1,0 +1,1472 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>California Assembly Map, 2027–28</title>
+<meta name="description" content="Map of all 80 California State Assembly districts and their members. Search by ZIP code, district number, or name.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible:wght@400;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.css">
+<style>
+:root{
+  --bg:#f3f5f8; --panel:#ffffff; --ink:#111a27; --muted:#465063; --line:#c9d0da; --focus:#16202e;
+  --dem:#1253e0; --rep:#dd2218; --dem-soft:#dce7ff; --rep-soft:#ffe0de;
+  --land:#ecebe7; --ocean:#cde2f2; --coast:#5f87ab; --coast-halo:#e6f1fa; --edge:#ffffff;
+  --label-sea:#3f6283; --label-land:#6f757f; --city-line:#2b3442; --district-line:#16202e;
+}
+@media (prefers-color-scheme:dark){
+  :root{
+    --bg:#0f141a; --panel:#1a212b; --ink:#f4f6fa; --muted:#b2bccb; --line:#3a4555; --focus:#ffffff;
+    --dem:#3d78ff; --rep:#f0372d; --dem-soft:#1a2c58; --rep-soft:#5a1f1c;
+    --land:#272b31; --ocean:#132a40; --coast:#5b8ab6; --coast-halo:#1c3a57; --edge:#11161d;
+    --label-sea:#93b5d6; --label-land:#8a93a3; --city-line:#c9d2de; --district-line:#e9eef5;
+  }
+}
+*{box-sizing:border-box}
+html{font-size:17px}
+html,body{height:100%;margin:0}
+body{height:100dvh;overscroll-behavior:none}
+body{display:flex;flex-direction:column;background:var(--bg);color:var(--ink);
+  font-family:"Atkinson Hyperlegible",system-ui,-apple-system,"Segoe UI",sans-serif;font-size:1rem;line-height:1.45}
+a{color:inherit}
+:focus-visible{outline:3px solid var(--focus);outline-offset:2px}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+
+/* Header */
+.top{display:flex;gap:12px 24px;align-items:flex-start;flex-wrap:wrap;padding:12px 16px;border-bottom:1px solid var(--line);background:var(--panel);position:relative;z-index:1100}
+.brand h1{margin:0;font-size:1.45rem;line-height:1.15;letter-spacing:-.01em}
+.brand p{margin:2px 0 0;color:var(--muted);font-size:.9rem}
+.search{position:relative;flex:1 1 320px;max-width:560px}
+.search input{width:100%;font:inherit;font-size:1.08rem;color:var(--ink);background:var(--bg);border:2px solid var(--line);border-radius:10px;padding:10px 14px}
+.search input:focus{border-color:var(--ink);outline:none}
+#status{margin:6px 2px 0;font-size:.92rem;color:var(--muted);min-height:1.3em}
+#status a{color:var(--ink)}
+#sugg{position:absolute;left:0;right:0;top:52px;margin:0;padding:4px;list-style:none;background:var(--panel);border:1px solid var(--line);border-radius:10px;box-shadow:0 8px 24px rgba(0,0,0,.18);max-height:60vh;overflow:auto}
+#sugg li{display:flex;gap:10px;align-items:center;padding:8px 10px;border-radius:8px;cursor:pointer}
+#sugg li[aria-selected=true],#sugg li:hover{background:var(--bg)}
+#sugg .dot{width:10px;height:10px;border-radius:50%;flex:none;background:var(--muted)}
+#sugg .dot.D{background:var(--dem)} #sugg .dot.R{background:var(--rep)}
+#sugg .t{font-weight:700} #sugg .s{color:var(--muted);font-size:.88rem}
+.tally{min-width:200px;padding-top:4px}
+.bar{display:flex;height:12px;border-radius:6px;overflow:hidden;background:var(--line)}
+.bar span{display:block;height:100%}
+.tally p{margin:4px 0 0;font-size:.9rem;color:var(--muted)}
+.tally b{color:var(--ink)}
+
+/* Endorsement overlays */
+.overlays{flex:1 1 100%;display:flex;flex-wrap:wrap;align-items:center;gap:6px 8px;margin-top:-2px}
+.overlays .olbl{font-weight:700;font-size:.92rem;color:var(--muted);margin-right:2px}
+.overlays button.org{-webkit-tap-highlight-color:transparent;font:inherit;font-size:.95rem;font-weight:700;color:var(--ink);background:var(--panel);
+  border:2px solid var(--org,var(--line));border-radius:999px;padding:5px 14px 5px 8px;cursor:pointer;display:inline-flex;align-items:center;gap:7px;margin:2px 0}
+.overlays button.org:hover{background:color-mix(in srgb,var(--org) 12%,var(--panel))}
+.overlays button.org[aria-pressed=true]{background:var(--org,var(--ink));color:#fff;border-color:var(--org,var(--ink))}
+.orgmark{width:20px;height:20px;border-radius:50%;flex:none;background:var(--org,var(--muted));display:inline-flex;align-items:center;justify-content:center;overflow:hidden}
+.orgmark img{width:100%;height:100%;object-fit:contain;background:#fff}
+button.org[aria-pressed=true] .orgmark{box-shadow:0 0 0 2px #fff}
+#ovsum{flex:1 1 100%;margin:0;font-size:.95rem;color:var(--ink)}
+#ovsum[hidden]{display:none}
+#ovsum .sp{display:inline-block;padding:1px 8px;border-radius:999px;font-weight:700;font-size:.88rem;margin-left:4px}
+#ovsum .sp.D{background:var(--dem-soft);color:var(--dem)} #ovsum .sp.R{background:var(--rep-soft);color:var(--rep)}
+#ovsum a,#ovsum button{color:var(--ink);font:inherit;font-size:.9rem}
+#ovsum button{background:none;border:0;text-decoration:underline;cursor:pointer;padding:0 0 0 6px}
+#card .endo{display:inline-flex;align-items:center;gap:6px;font-size:.85rem;font-weight:700;padding:2px 10px 2px 4px;border-radius:999px;
+  border:2px solid var(--org,var(--line));background:color-mix(in srgb,var(--org) 10%,var(--panel));margin:0 4px 4px 0}
+#card .endo .orgmark{width:16px;height:16px}
+#card .endo.on{background:var(--org,var(--ink));color:#fff}
+#ovsum b.orgname{color:var(--org,var(--ink))}
+
+/* Map */
+#mapwrap{position:relative;flex:1;display:flex;flex-direction:column;min-height:360px}
+#map{flex:1;min-height:360px;background:var(--land)}
+
+/* Members box on the left of the map */
+#roster{position:absolute;top:12px;left:12px;z-index:900;width:310px;max-height:calc(100% - 24px);display:flex;flex-direction:column;
+  background:var(--panel);color:var(--ink);border:1px solid var(--line);border-radius:12px;box-shadow:0 8px 24px rgba(0,0,0,.18);overflow:hidden}
+#rostertoggle{font:inherit;font-weight:700;font-size:1.05rem;display:flex;gap:8px;align-items:center;width:100%;background:none;border:0;border-bottom:1px solid var(--line);
+  padding:10px 12px;color:var(--ink);cursor:pointer;text-align:left}
+#rostertoggle .cnt{color:var(--muted);font-weight:400;font-size:.9rem}
+#rostertoggle .chev{margin-left:auto;transition:transform .15s}
+#roster.collapsed #rostertoggle{border-bottom:0}
+#roster.collapsed #rostertoggle .chev{transform:rotate(-90deg)}
+#roster.collapsed #rosterbody{display:none}
+#rosterbody{display:flex;flex-direction:column;min-height:0;flex:1}
+#rosterq{margin:8px 8px 4px;font:inherit;font-size:.95rem;color:var(--ink);background:var(--bg);border:1.5px solid var(--line);border-radius:8px;padding:7px 10px}
+#rosterq:focus{border-color:var(--ink);outline:none}
+#rosterlist{list-style:none;margin:0;padding:2px 4px 6px;overflow:auto;flex:1;min-height:0;overscroll-behavior:contain}
+#rosterlist button{display:grid;grid-template-columns:34px 1fr;gap:0 6px;align-items:center;width:100%;text-align:left;font:inherit;color:var(--ink);
+  background:none;border:0;border-radius:8px;padding:6px 8px;cursor:pointer}
+#rosterlist button:hover,#rosterlist li.hov button{background:var(--bg)}
+#rosterlist li.sel.D button{background:var(--dem-soft)} #rosterlist li.sel.R button{background:var(--rep-soft)}
+#rosterlist .rn{grid-row:span 2;font-weight:700;font-size:.9rem;color:var(--muted)}
+#rosterlist .rname{font-weight:700;font-size:1rem;line-height:1.25;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#rosterlist .rsub{font-size:.84rem;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#rosterlist .pd{display:inline-block;width:10px;height:10px;border-radius:50%;margin-right:6px;vertical-align:1px;background:var(--muted)}
+#rosterlist .D .pd{background:var(--dem)} #rosterlist .R .pd{background:var(--rep)}
+#rosterempty{margin:6px 12px 10px;color:var(--muted);font-size:.9rem}
+.leaflet-container{font-family:inherit}
+.leaflet-control-attribution{font-size:12px}
+.leaflet-control-zoom a{width:36px!important;height:36px!important;line-height:36px!important;font-size:20px!important}
+#notice{position:fixed;left:50%;top:50%;transform:translate(-50%,-50%);z-index:1050;max-width:min(420px,90vw);background:var(--panel);color:var(--ink);border:1px solid var(--line);border-radius:10px;padding:14px 16px;text-align:center;box-shadow:0 8px 24px rgba(0,0,0,.18)}
+.lbl{pointer-events:none;white-space:nowrap}
+.lbl span{display:inline-block;transform:translate(-50%,-50%)}
+.lbl.sea span{font-style:italic;color:var(--label-sea);font-size:16px;letter-spacing:.12em}
+.lbl.bay span{font-style:italic;color:var(--label-sea);font-size:13px;letter-spacing:.06em}
+.lbl.land span{color:var(--label-land);font-size:13px;letter-spacing:.18em}
+.lbl.isle span{font-style:italic;font-size:12.5px;color:var(--ink);text-shadow:0 0 3px var(--coast-halo),0 0 3px var(--coast-halo),0 0 2px var(--coast-halo)}
+.lbl.group span{font-size:13px;letter-spacing:.08em}
+.lbl.city span{font-size:12.5px;font-weight:700;color:var(--ink);text-shadow:0 0 3px var(--panel),0 0 3px var(--panel),0 0 2px var(--panel)}
+.lbl.city.big span{font-size:14.5px;font-weight:700}
+
+/* Member card: follows the cursor while hovering, docks beside the map when a district is selected */
+#card{position:fixed;left:0;top:0;z-index:1000;width:min(500px,calc(100vw - 24px));max-height:calc(100vh - 140px);overflow:hidden;
+  background:var(--panel);color:var(--ink);border:1px solid var(--line);border-top:8px solid var(--muted);border-radius:14px;
+  padding:18px 20px;box-shadow:0 12px 36px rgba(0,0,0,.28);pointer-events:none;
+  transition:transform .16s ease-out, opacity .12s ease-out;will-change:transform}
+#card.docked{pointer-events:auto;overflow:auto;transition:transform .35s ease, opacity .12s ease-out}
+#card.D{border-top-color:var(--dem)} #card.R{border-top-color:var(--rep)}
+#card .head{display:flex;gap:16px;align-items:center;margin-bottom:14px}
+.face{position:relative;width:104px;height:104px;flex:none;border-radius:50%;overflow:hidden;background:var(--muted);color:#fff;
+  display:flex;align-items:center;justify-content:center;font-weight:700;font-size:1.7rem}
+.face.D{background:var(--dem)} .face.R{background:var(--rep)}
+.face img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:top}
+#card .dist{font-weight:700;font-size:1.02rem}
+#card .name{font-size:1.6rem;font-weight:700;line-height:1.15;margin-top:2px}
+#card .note{font-size:.9rem;color:var(--muted);margin-top:2px}
+.badge{display:inline-block;font-size:.82rem;font-weight:700;padding:2px 9px;border-radius:999px;margin-left:8px;vertical-align:1px}
+#card.D .badge{background:var(--dem-soft);color:var(--dem)} #card.R .badge{background:var(--rep-soft);color:var(--rep)}
+#card dl{display:grid;grid-template-columns:auto 1fr;gap:9px 14px;margin:0;font-size:1rem}
+#card dt{font-weight:700}
+#card dd{margin:0}
+#card dd small{color:var(--muted)}
+#card dd a{color:var(--ink)}
+#card ul.bul{margin:0 0 4px;padding-left:1.1em}
+#card ul.bul li{margin:0 0 3px}
+#card ul.bul.camp{margin-top:8px}
+#card .tag{color:var(--muted);white-space:nowrap}
+#card .hint{font-size:.85rem;color:var(--muted);margin-top:10px}
+#card .actions{display:flex;gap:8px;margin-top:14px;flex-wrap:wrap}
+#card button{font:inherit;font-size:.95rem;color:var(--ink);background:var(--bg);border:1.5px solid var(--line);border-radius:8px;padding:7px 12px;cursor:pointer}
+#card .close{position:absolute;top:8px;right:8px;width:40px;height:40px;padding:0;border-radius:50%;font-size:1.3rem;line-height:1}
+#card.docked .head{padding-right:40px}
+/* Clickable photo on the member card */
+.facebtn{padding:0;border:0;background:none;border-radius:50%;cursor:pointer;flex:none;position:relative}
+.facebtn:hover .face{box-shadow:0 0 0 4px var(--line)}
+.facebtn .ybtag{position:absolute;left:50%;bottom:-6px;transform:translateX(-50%);white-space:nowrap;font-size:.72rem;font-weight:700;
+  background:var(--ink);color:var(--panel);border-radius:999px;padding:1px 8px}
+
+/* Caucus yearbook */
+#yb{position:fixed;inset:0;z-index:1200;background:rgba(10,15,22,.55);display:flex;align-items:center;justify-content:center;padding:24px}
+#yb[hidden]{display:none}
+.ybpanel{position:relative;width:min(1040px,100%);max-height:100%;overflow:auto;background:var(--panel);color:var(--ink);border-radius:16px;
+  box-shadow:0 20px 60px rgba(0,0,0,.35);padding:22px 26px 30px;overscroll-behavior:contain}
+.ybtop{display:flex;gap:18px;align-items:center;margin:0 0 6px;padding-right:48px}
+.ybtop .face{width:112px;height:112px;font-size:2rem}
+.ybtop h2{margin:0;font-size:1.7rem;line-height:1.15}
+.ybtop .sub{color:var(--muted);margin-top:3px}
+.ybbar{display:flex;gap:8px;flex-wrap:wrap;margin:8px 0 2px}
+.ybbar button{font:inherit;font-size:.92rem;color:var(--ink);background:var(--bg);border:1.5px solid var(--line);border-radius:8px;padding:6px 12px;cursor:pointer}
+#ybclose{position:absolute;top:12px;right:12px;width:42px;height:42px;border-radius:50%;font:inherit;font-size:1.4rem;line-height:1;color:var(--ink);background:var(--bg);border:1.5px solid var(--line);cursor:pointer}
+.ybsec{margin-top:22px}
+.ybsec h3{margin:0 0 10px;font-size:1.05rem;display:flex;flex-wrap:wrap;align-items:baseline;gap:2px 8px;border-bottom:1px solid var(--line);padding-bottom:6px}
+.ybsec h3 small{color:var(--muted);font-weight:400;font-size:.88rem}
+.ybgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(118px,1fr));gap:14px 10px}
+.ybcard{display:flex;flex-direction:column;align-items:center;gap:5px;text-align:center;font:inherit;color:var(--ink);background:none;border:0;border-radius:12px;padding:8px 4px;cursor:pointer}
+.ybcard:hover{background:var(--bg)}
+.ybcard .face{width:76px;height:76px;font-size:1.3rem}
+.ybcard .nm{font-weight:700;font-size:.9rem;line-height:1.2}
+.ybcard .meta{font-size:.78rem;color:var(--muted)}
+.ybcard .shared{font-size:.74rem;font-weight:700;border-radius:999px;padding:1px 8px;background:var(--bg);border:1px solid var(--line)}
+.ybnote{color:var(--muted);font-size:.9rem;margin:10px 0 0}
+@media (max-width:640px){
+  #yb{padding:0}
+  .ybpanel{border-radius:0;height:100%;padding:16px 14px calc(24px + env(safe-area-inset-bottom))}
+  .ybtop .face{width:80px;height:80px;font-size:1.4rem}
+  .ybtop h2{font-size:1.35rem}
+  .ybgrid{grid-template-columns:repeat(auto-fill,minmax(96px,1fr));gap:10px 6px}
+  .ybcard .face{width:64px;height:64px;font-size:1.1rem}
+}
+
+@media (max-width:640px){
+  html{font-size:16.5px}
+  .top{padding:8px 10px;gap:6px 12px}
+  .brand h1{font-size:1.1rem}
+  .brand p{display:none}
+  .search{flex:1 1 100%;max-width:none}
+  .search input{font-size:16px;padding:12px 14px}      /* 16px stops iOS from zooming in on focus */
+  #status{font-size:.85rem;margin-top:4px}
+  .tally{flex:1 1 100%;min-width:0;padding-top:0}
+  .tally p{display:none}
+  #sugg li{padding:12px 10px}                          /* larger touch targets */
+  #card,#card.docked{left:0;right:0;top:auto;bottom:0;width:auto;max-height:50vh;transform:none!important;pointer-events:auto;overflow:auto;
+    border-radius:16px 16px 0 0;border-left:0;border-right:0;border-bottom:0;padding:14px 16px calc(16px + env(safe-area-inset-bottom));
+    -webkit-overflow-scrolling:touch}
+  #card::before{content:"";display:block;width:40px;height:4px;border-radius:2px;background:var(--line);margin:-4px auto 10px}
+  .face{width:72px;height:72px;font-size:1.25rem}
+  #card .name{font-size:1.25rem}
+  #card button{min-height:44px}
+  .leaflet-control-attribution{max-width:70vw;white-space:normal;line-height:1.3}
+  #roster{top:8px;left:8px;width:auto;max-width:calc(100% - 70px);max-height:calc(100% - 16px)}
+  #roster:not(.collapsed){width:calc(100% - 70px)}
+  #rostertoggle{padding:10px 12px;min-height:44px}
+  #rosterlist button{padding:9px 8px}
+}
+@media (hover:none){ #card .hint{display:none} }
+</style>
+</head>
+<body>
+<header class="top">
+  <div class="brand">
+    <h1>California State Assembly</h1>
+    <p>Members for 2027–28, sworn in December 7, 2026</p>
+  </div>
+  <div class="search">
+    <label for="q" class="sr">Find a member by ZIP code, district number, or name</label>
+    <input id="q" type="search" autocomplete="off" spellcheck="false" placeholder="ZIP code, district number, or name"
+      role="combobox" aria-expanded="false" aria-controls="sugg" aria-autocomplete="list">
+    <ul id="sugg" role="listbox" hidden></ul>
+    <p id="status" aria-live="polite"></p>
+  </div>
+  <div class="tally">
+    <div class="bar" id="bar" role="img"></div>
+    <p id="tallytext"></p>
+  </div>
+  <div class="overlays" id="overlays" role="group" aria-label="Endorsement overlays" hidden>
+    <span class="olbl">Highlight:</span>
+    <span id="orgbtns"></span>
+    <p id="ovsum" aria-live="polite" hidden></p>
+  </div>
+</header>
+
+<div id="mapwrap">
+  <div id="map" role="application" aria-label="Map of California Assembly districts"></div>
+  <aside id="roster" aria-label="All Assembly members">
+    <button type="button" id="rostertoggle" aria-expanded="true" aria-controls="rosterbody">Members <span class="cnt" id="rostercount"></span><span class="chev" aria-hidden="true">&#9662;</span></button>
+    <div id="rosterbody">
+      <label for="rosterq" class="sr">Filter the member list</label>
+      <input id="rosterq" type="search" placeholder="Name, number or county" autocomplete="off" spellcheck="false">
+      <ul id="rosterlist"></ul>
+      <p id="rosterempty" hidden>No members match.</p>
+    </div>
+  </aside>
+</div>
+<div id="notice">Loading district boundaries…</div>
+<aside id="card" hidden aria-live="polite"></aside>
+<div id="yb" hidden role="dialog" aria-modal="true" aria-labelledby="ybtitle">
+  <div class="ybpanel" id="ybpanel"></div>
+</div>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/topojson-client@3.1.0/dist/topojson-client.min.js"></script>
+<script>
+"use strict";
+
+/* =====================================================================
+   1. DATA YOU MAY WANT TO EDIT
+   ===================================================================== */
+
+// Member data lives in data.json, next to this file (one record per district: name, party, counties,
+// bios, links). Edit it there. It loads when the page opens; see loadMemberData() below.
+const DATA_URL = "data.json";
+let MEMBERS = [];
+let ORGS = [];          // endorsement groups from data.json
+let CAUCUSES = [];      // legislative caucuses from data.json
+let PROFILES = {};
+
+// Photo settings live in settings.json (your own file; it overrides data.json's "settings") and an
+// optional "photo" link per member in data.json, so updating this file never wipes them. They're read by loadMemberData() below.
+let PHOTO_PATTERN = "";
+let PHOTOS = {};
+let NEW_MEMBER_PHOTOS_FROM = "2026-12-14";
+
+// Rows shown in the member card, in order. To add information later, add a field to each member in
+// data.json (for example  "website": "https://...")
+// and add a row here. Rows with an empty value are skipped.
+const link = (url, text) => '<a href="' + escapeHtml(url) + '" target="_blank" rel="noopener">' + escapeHtml(text) + "</a>";
+const CARD_ROWS = [
+  { label: "About",    value: m => {
+      const p = PROFILES[m.d]; if (!p) return "";
+      let out = "";
+      if (p.bio && p.bio.length)
+        out += '<ul class="bul">' + p.bio.map(b => "<li>" + escapeHtml(b) + "</li>").join("") + '</ul><small>Source: ' + link(p.source, "official biography") + "</small>";
+      if (p.campaignBio && p.campaignBio.length)
+        out += (out ? '<ul class="bul camp">' : '<ul class="bul">') + p.campaignBio.map(b => "<li>" + escapeHtml(b) + ' <small class="tag">(campaign site)</small></li>').join("") +
+               '</ul><small>Source: ' + link(p.campaignSource || p.campaign, "campaign website") + "</small>";
+      return out; } },
+  { label: "Veteran",  value: m => { const p = PROFILES[m.d]; return p && p.veteran ? escapeHtml(p.veteran) : ""; } },
+  { label: "Cities",   value: (m, cities) => cities },
+  { label: "Neighborhoods", value: m => neighborhoodList(m.d) },
+  { label: "Counties", value: m => escapeHtml(m.counties) },
+  { label: "Caucuses", value: m => {
+      const names = (m.caucuses || []).map(id => (CAUCUSES.find(c => c.id === id) || {}).short).filter(Boolean);
+      if (!names.length) return m.isNew ? "<small>New member: caucuses not posted yet</small>" : "";
+      return escapeHtml(names.join(", ")) + "<br><small>From each caucus's 2025–26 member list</small>"; } },
+  { label: "Endorsed by", value: m => (m.endorsedBy || []).map(id => {
+      const o = ORGS.find(x => x.id === id); if (!o) return "";
+      return '<span class="endo' + (state.overlay === id ? " on" : "") + '"' + orgStyle(o) + ' title="' + escapeHtml(o.name) + '">' + orgMark(o) + escapeHtml(o.short || o.name) + "</span>"; }).join("") },
+  { label: "Issues",   value: m => Array.isArray(m.issues) && m.issues.length
+      ? '<ul class="bul">' + m.issues.map(x => "<li>" + escapeHtml(typeof x === "string" ? x : (x.name || x.title || "")) + "</li>").join("") + "</ul>" : "" }
+  // { label: "Website",    value: m => m.website ? '<a href="' + escapeHtml(m.website) + '" target="_blank" rel="noopener">Official site</a>' : "" },
+];
+
+// Backup city list, used only if the state's city boundaries can't be loaded.
+// (Normally every incorporated city is matched to districts from its real boundary.)
+const PLACES = [
+  ["Los Angeles", 34.05, -118.24], ["San Francisco", 37.77, -122.42], ["San Diego", 32.72, -117.16], ["Sacramento", 38.58, -121.49],
+  ["San Jose", 37.34, -121.89], ["Fresno", 36.74, -119.79], ["Oakland", 37.8, -122.27], ["Bakersfield", 35.37, -119.02],
+  ["Redding", 40.59, -122.39], ["Santa Barbara", 34.42, -119.7], ["Riverside", 33.95, -117.4], ["Stockton", 37.96, -121.29],
+  ["Eureka", 40.8, -124.16], ["Long Beach", 33.77, -118.19], ["Santa Rosa", 38.44, -122.71], ["Palm Springs", 33.83, -116.55],
+  ["El Centro", 32.79, -115.56], ["Modesto", 37.64, -121.0], ["Chico", 39.73, -121.84], ["San Luis Obispo", 35.28, -120.66],
+  ["Monterey", 36.6, -121.89], ["Santa Monica", 34.02, -118.5], ["Santa Cruz", 36.97, -122.03], ["Anaheim", 33.84, -117.91],
+  ["Irvine", 33.68, -117.83], ["San Bernardino", 34.11, -117.29], ["Palmdale", 34.58, -118.12], ["Victorville", 34.54, -117.29],
+  ["Ventura", 34.28, -119.29], ["Visalia", 36.33, -119.29], ["Merced", 37.3, -120.48], ["Napa", 38.3, -122.29],
+  ["Salinas", 36.68, -121.66], ["Yuba City", 39.14, -121.62], ["Crescent City", 41.76, -124.2], ["South Lake Tahoe", 38.94, -119.98],
+  ["Bishop", 37.36, -118.4], ["Barstow", 34.9, -117.02], ["Yreka", 41.74, -122.63], ["Ukiah", 39.15, -123.21],
+  ["Berkeley", 37.87, -122.27], ["Palo Alto", 37.44, -122.14], ["Vallejo", 38.1, -122.26], ["Fairfield", 38.25, -122.04],
+  ["Roseville", 38.75, -121.29], ["Folsom", 38.68, -121.18], ["Lodi", 38.13, -121.27], ["Pasadena", 34.15, -118.14],
+  ["Glendale", 34.14, -118.26], ["Torrance", 33.84, -118.34], ["Santa Ana", 33.75, -117.87], ["Huntington Beach", 33.66, -118.0],
+  ["Oxnard", 34.2, -119.18], ["Escondido", 33.12, -117.09], ["Oceanside", 33.2, -117.38], ["Chula Vista", 32.64, -117.08],
+  ["Temecula", 33.49, -117.15], ["Indio", 33.72, -116.22], ["Hanford", 36.33, -119.65], ["Susanville", 40.42, -120.65],
+  ["Hollywood", 34.1, -118.33], ["Van Nuys", 34.19, -118.45], ["Sherman Oaks", 34.15, -118.45], ["Encino", 34.16, -118.5],
+  ["Woodland Hills", 34.17, -118.6], ["Northridge", 34.23, -118.54], ["Sylmar", 34.31, -118.45], ["Burbank", 34.18, -118.31],
+  ["Downtown LA", 34.05, -118.25], ["Boyle Heights", 34.03, -118.21], ["East LA", 34.02, -118.17], ["Watts", 33.94, -118.24],
+  ["South LA", 33.99, -118.28], ["Inglewood", 33.96, -118.35], ["Hawthorne", 33.92, -118.35], ["Culver City", 34.02, -118.4],
+  ["Westwood", 34.06, -118.44], ["Venice", 33.99, -118.47], ["San Pedro", 33.74, -118.29], ["Carson", 33.83, -118.26],
+  ["Compton", 33.9, -118.22], ["Downey", 33.94, -118.13], ["Norwalk", 33.91, -118.08], ["Whittier", 33.98, -118.03],
+  ["El Monte", 34.07, -118.03], ["Pomona", 34.06, -117.75], ["West Covina", 34.07, -117.94], ["Alhambra", 34.1, -118.13],
+  ["Santa Clarita", 34.39, -118.54], ["Lancaster", 34.7, -118.14], ["Calabasas", 34.14, -118.66], ["Thousand Oaks", 34.17, -118.84],
+  ["Simi Valley", 34.27, -118.78], ["Malibu", 34.03, -118.78], ["Beverly Hills", 34.07, -118.4], ["West Hollywood", 34.09, -118.36],
+  ["Redondo Beach", 33.85, -118.39], ["Manhattan Beach", 33.88, -118.41], ["Gardena", 33.89, -118.31], ["Lakewood", 33.85, -118.13],
+  ["Cerritos", 33.86, -118.06], ["Montebello", 34.01, -118.11], ["Baldwin Park", 34.09, -117.96], ["Claremont", 34.1, -117.72],
+  ["Diamond Bar", 34.03, -117.81], ["Arcadia", 34.14, -118.04], ["Eagle Rock", 34.14, -118.21], ["Silver Lake", 34.09, -118.27],
+  ["South Gate", 33.95, -118.21], ["Pico Rivera", 33.98, -118.1], ["Paramount", 33.89, -118.16], ["Fullerton", 33.87, -117.92],
+  ["Orange", 33.79, -117.85], ["Garden Grove", 33.77, -117.94], ["Westminster", 33.76, -118.0], ["Fountain Valley", 33.71, -117.95],
+  ["Costa Mesa", 33.64, -117.92], ["Newport Beach", 33.62, -117.93], ["Laguna Beach", 33.54, -117.78], ["Mission Viejo", 33.6, -117.67],
+  ["Lake Forest", 33.65, -117.69], ["San Clemente", 33.43, -117.61], ["Tustin", 33.75, -117.83], ["Buena Park", 33.87, -118.0],
+  ["Yorba Linda", 33.89, -117.81], ["Seal Beach", 33.74, -118.1], ["Aliso Viejo", 33.57, -117.73], ["Ontario", 34.06, -117.65],
+  ["Rancho Cucamonga", 34.11, -117.59], ["Fontana", 34.09, -117.44], ["Corona", 33.88, -117.57], ["Moreno Valley", 33.94, -117.23],
+  ["Hemet", 33.75, -116.97], ["Murrieta", 33.55, -117.21], ["Redlands", 34.06, -117.18], ["Hesperia", 34.43, -117.3],
+  ["Apple Valley", 34.5, -117.19], ["Banning", 33.93, -116.88], ["Cathedral City", 33.78, -116.47], ["Coachella", 33.68, -116.17],
+  ["Blythe", 33.61, -114.6], ["Twentynine Palms", 34.14, -116.05], ["Lake Elsinore", 33.67, -117.33], ["Jurupa Valley", 34.0, -117.47],
+  ["La Jolla", 32.84, -117.27], ["El Cajon", 32.79, -116.96], ["La Mesa", 32.77, -117.02], ["National City", 32.68, -117.1],
+  ["Carlsbad", 33.16, -117.35], ["Encinitas", 33.04, -117.29], ["Vista", 33.2, -117.24], ["San Marcos", 33.14, -117.17],
+  ["Santee", 32.84, -116.97], ["Poway", 32.96, -117.04], ["Imperial Beach", 32.58, -117.11], ["Coronado", 32.69, -117.18],
+  ["Ramona", 33.04, -116.87], ["Clovis", 36.83, -119.7], ["Madera", 36.96, -120.06], ["Tulare", 36.21, -119.35],
+  ["Porterville", 36.07, -119.02], ["Delano", 35.77, -119.25], ["Lindsay", 36.2, -119.09], ["Los Banos", 37.06, -120.85],
+  ["Turlock", 37.49, -120.85], ["Tracy", 37.74, -121.43], ["Manteca", 37.8, -121.22], ["Kerman", 36.72, -120.06],
+  ["Tehachapi", 35.13, -118.45], ["Ridgecrest", 35.62, -117.67], ["Lompoc", 34.64, -120.46], ["Santa Maria", 34.95, -120.44],
+  ["Paso Robles", 35.63, -120.69], ["Gilroy", 37.01, -121.57], ["Hollister", 36.85, -121.4], ["Watsonville", 36.91, -121.76],
+  ["Seaside", 36.61, -121.85], ["Fremont", 37.55, -121.99], ["Hayward", 37.67, -122.08], ["Richmond", 37.94, -122.35],
+  ["Concord", 37.98, -122.03], ["Walnut Creek", 37.91, -122.07], ["Antioch", 38.0, -121.81], ["Pleasanton", 37.66, -121.87],
+  ["Livermore", 37.68, -121.77], ["Daly City", 37.69, -122.47], ["San Mateo", 37.56, -122.32], ["Redwood City", 37.49, -122.24],
+  ["Mountain View", 37.39, -122.08], ["Sunnyvale", 37.37, -122.04], ["Santa Clara", 37.35, -121.96], ["Milpitas", 37.43, -121.9],
+  ["Cupertino", 37.32, -122.03], ["Los Gatos", 37.23, -121.98], ["San Rafael", 37.97, -122.53], ["Novato", 38.11, -122.57],
+  ["Petaluma", 38.23, -122.64], ["Alameda", 37.77, -122.24], ["San Leandro", 37.72, -122.16], ["Dublin", 37.7, -121.94],
+  ["Vacaville", 38.36, -121.99], ["Benicia", 38.05, -122.16], ["Healdsburg", 38.61, -122.87], ["Sonoma", 38.29, -122.46],
+  ["South San Francisco", 37.65, -122.41], ["Pittsburg", 38.03, -121.88], ["Brentwood", 37.93, -121.7], ["Danville", 37.82, -121.99],
+  ["Union City", 37.6, -122.02], ["Elk Grove", 38.41, -121.37], ["Davis", 38.54, -121.74], ["Woodland", 38.68, -121.77],
+  ["Rancho Cordova", 38.59, -121.3], ["Citrus Heights", 38.71, -121.28], ["Auburn", 38.9, -121.08], ["Placerville", 38.73, -120.8],
+  ["Rocklin", 38.79, -121.24], ["Lincoln", 38.89, -121.29], ["West Sacramento", 38.58, -121.53], ["Paradise", 39.76, -121.62],
+  ["Oroville", 39.51, -121.56], ["Red Bluff", 40.18, -122.24], ["Marysville", 39.15, -121.59], ["Truckee", 39.33, -120.18],
+  ["Grass Valley", 39.22, -121.06], ["Clearlake", 38.96, -122.63], ["Fort Bragg", 39.45, -123.81], ["Arcata", 40.87, -124.08],
+  ["Alturas", 41.49, -120.54], ["Mammoth Lakes", 37.65, -118.97], ["Sonora", 37.98, -120.38], ["Mount Shasta", 41.31, -122.31]
+];
+
+/* =====================================================================
+   2. SETTINGS AND SOURCES
+   ===================================================================== */
+
+const SOURCES = {
+  districts: "https://services3.arcgis.com/uknczv4rpevve42E/arcgis/rest/services/CA_State_Assembly_Districts_and_Memberships_2024_to_2026/FeatureServer/5/query"
+           + "?where=1%3D1&outFields=*&outSR=4326&geometryPrecision=5&maxAllowableOffset=0.002&f=geojson",
+  land: [
+    "https://cdn.jsdelivr.net/npm/world-atlas@2.0.2/land-10m.json",  // detailed coast, includes small islands
+    "https://cdn.jsdelivr.net/npm/world-atlas@2.0.2/land-50m.json"   // fallback
+  ],
+  // City boundaries: U.S. Census Bureau TIGERweb, Incorporated Places (public domain, no key needed).
+  // The state's city layer is a backup.
+  cities: [
+    "https://tigerweb.geo.census.gov/arcgis/rest/services/Generalized_ACS2024/Places_CouSub_ConCity_SubMCD/MapServer/10/query"
+      + "?where=STATE%3D%2706%27&outFields=BASENAME,NAME&outSR=4326&geometryPrecision=5&returnGeometry=true&f=geojson",
+    "https://services3.arcgis.com/uknczv4rpevve42E/arcgis/rest/services/California_Cities_and_Identifiers_Blue_Version_view/FeatureServer/2/query"
+      + "?where=1%3D1&outFields=*&outSR=4326&geometryPrecision=5&maxAllowableOffset=0.0005&f=geojson"
+  ],
+  // Neighborhoods in big cities. Los Angeles County first:
+  // 1) LA County Countywide Statistical Areas ("Los Angeles - Echo Park", "Unincorporated - East Los Angeles")
+  // 2) backup: Los Angeles Times "Mapping L.A." neighborhoods, hosted by USC
+  neighborhoods: [
+    { url: "https://services.arcgis.com/RmCCgQtiZLDCtblq/ArcGIS/rest/services/Requests_Incidents_Cities_Communities/FeatureServer/0/query"
+        + "?where=1%3D1&outFields=*&outSR=4326&geometryPrecision=5&maxAllowableOffset=0.0002&f=geojson", kind: "csa" },
+    { url: "https://gis-portal.usc.edu/arcgis/rest/services/GhostMetro/Los_Angeles_County_Neighborhoods/MapServer/0/query"
+        + "?where=1%3D1&outFields=*&outSR=4326&geometryPrecision=5&f=geojson", kind: "latimes" }
+  ],
+  zip: zip => "https://api.zippopotam.us/us/" + zip,
+  findYourRep: "https://findyourrep.legislature.ca.gov/"
+};
+
+const CA_BOUNDS = [[32.45, -124.55], [42.05, -114.05]];
+const OCEAN_BOX = { west: -150, south: 15, east: -95, north: 55 };   // area the ocean layer covers
+
+const LABELS = [
+  // [text, lat, lng, kind, minZoom, maxZoom]
+  ["Pacific Ocean", 35.6, -124.9, "sea", 0, 99],
+  ["OREGON", 42.45, -120.8, "land", 0, 99],
+  ["NEVADA", 39.4, -116.6, "land", 0, 99],
+  ["ARIZONA", 34.0, -113.4, "land", 0, 99],
+  ["MEXICO", 31.85, -115.4, "land", 0, 99],
+  ["Channel Islands", 33.55, -119.45, "isle group", 6.5, 8],
+  ["San Miguel Island", 33.95, -120.39, "isle", 8, 99],
+  ["Santa Rosa Island", 33.85, -120.09, "isle", 8, 99],
+  ["Santa Cruz Island", 33.93, -119.73, "isle", 8, 99],
+  ["Anacapa Island", 33.97, -119.36, "isle", 9, 99],
+  ["Santa Barbara Island", 33.43, -119.04, "isle", 8.5, 99],
+  ["San Nicolas Island", 33.17, -119.50, "isle", 8, 99],
+  ["Santa Catalina Island", 33.26, -118.40, "isle", 7.5, 99],
+  ["San Clemente Island", 32.77, -118.52, "isle", 7.5, 99],
+  ["Farallon Islands", 37.66, -123.00, "isle", 8, 99],
+  ["Alcatraz Island", 37.833, -122.423, "isle", 11, 99],
+  ["Angel Island", 37.875, -122.432, "isle", 11, 99],
+  ["Treasure Island", 37.829, -122.371, "isle", 11.5, 99],
+  ["Yerba Buena Island", 37.808, -122.362, "isle", 12, 99],
+  ["Mare Island", 38.09, -122.275, "isle", 10.5, 99],
+  ["Terminal Island", 33.748, -118.27, "isle", 11, 99],
+  ["Coronado", 32.680, -117.178, "isle", 11, 99],
+  ["Monterey Bay", 36.80, -122.02, "bay", 8.5, 99],
+  ["San Francisco Bay", 37.66, -122.25, "bay", 10, 99],
+  ["Santa Monica Bay", 33.90, -118.55, "bay", 9.5, 99]
+];
+
+/* =====================================================================
+   3. HELPERS
+   ===================================================================== */
+
+const $ = id => document.getElementById(id);
+const PARTY = { D: "Democrat", R: "Republican" };
+const css = name => getComputedStyle(document.documentElement).getPropertyValue(name).trim();
+const escapeHtml = s => String(s).replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+const norm = s => String(s).toLowerCase().normalize("NFD").replace(/[̀-ͯ]/g, "")
+  .replace(/[^a-z0-9 ]/g, " ").replace(/\s+/g, " ").trim();
+
+const byDistrict = new Map();   // filled by loadMemberData()
+
+async function loadMemberData() {
+  const res = await fetch(DATA_URL, { cache: "no-cache" });
+  if (!res.ok) throw new Error("HTTP " + res.status);
+  const data = await res.json();
+  if (!Array.isArray(data.members) || !data.members.length) throw new Error("data.json has no members");
+  MEMBERS = data.members;
+  // settings.json (optional, next to this file) is yours to keep: its values override data.json's "settings",
+  // so a new data.json never wipes your photo link. If the file is missing, data.json's settings are used.
+  let own = {};
+  try { const r = await fetch("settings.json", { cache: "no-cache" }); if (r.ok) own = await r.json(); } catch (e) { /* no settings.json */ }
+  const st = Object.assign({}, data.settings || {}, Object.fromEntries(Object.entries(own).filter(([k, v]) => !k.startsWith("_") && v !== "")));
+  PHOTO_PATTERN = st.photoPattern || "";
+  NEW_MEMBER_PHOTOS_FROM = st.newMemberPhotosFrom || NEW_MEMBER_PHOTOS_FROM;
+  PHOTOS = Object.fromEntries(MEMBERS.filter(m => m.photo).map(m => [m.d, m.photo]));
+  ORGS = Array.isArray(data.organizations) ? data.organizations : [];
+  CAUCUSES = Array.isArray(data.caucuses) ? data.caucuses : [];
+  PROFILES = Object.fromEntries(MEMBERS.map(m => [m.d, m]));
+  MEMBERS.forEach(m => { m.key = norm(m.name); byDistrict.set(m.d, m); });
+}
+
+function initials(name) {
+  const parts = name.replace(/^(dr\.?|dr)\s+/i, "").replace(/,?\s+jr\.?$/i, "").split(/\s+/);
+  return (parts[0][0] + parts[parts.length - 1][0]).toUpperCase();
+}
+function photoFor(m) {
+  if (PHOTOS[m.d]) return PHOTOS[m.d];
+  if (!PHOTO_PATTERN) return null;
+  if (m.isNew && new Date() < new Date(NEW_MEMBER_PHOTOS_FROM + "T00:00:00")) return null;
+  return PHOTO_PATTERN.replace("{dd}", String(m.d).padStart(2, "0")).replace("{d}", String(m.d));
+}
+
+// Point-in-polygon for GeoJSON coordinates ([lng, lat]).
+function inRing(x, y, ring) {
+  let inside = false;
+  for (let i = 0, j = ring.length - 1; i < ring.length; j = i++) {
+    const [xi, yi] = ring[i], [xj, yj] = ring[j];
+    if ((yi > y) !== (yj > y) && x < (xj - xi) * (y - yi) / (yj - yi) + xi) inside = !inside;
+  }
+  return inside;
+}
+function inPolygon(x, y, poly) { return inRing(x, y, poly[0]) && !poly.slice(1).some(h => inRing(x, y, h)); }
+
+/* =====================================================================
+   4. APP STATE
+   ===================================================================== */
+
+const state = {
+  districts: [],          // [{d, feature, layer, polys, bbox}]
+  layerByD: new Map(),
+  hovered: null,
+  selected: null,
+  pin: null,
+  pendingSelect: null,
+  overlay: null,           // id of the endorsement group shown on the map, or null     // district to select once boundaries load
+  citiesByD: new Map(),    // district -> [{name, share}]
+  cityIndex: [],           // [{name, key, parts:[{d, share}], point:[lat, lng]}]
+  citiesReady: false,
+  mouse: null              // last cursor position {x, y}
+};
+
+/* =====================================================================
+   5. MAP SETUP
+   ===================================================================== */
+
+const map = L.map("map", { zoomSnap: 0.25, zoomDelta: 0.5, maxZoom: 14, attributionControl: true, preferCanvas: false });
+map.fitBounds(CA_BOUNDS);
+map.setMinZoom(Math.max(4.5, map.getZoom() - 0.75));
+map.setMaxBounds(L.latLngBounds(CA_BOUNDS).pad(0.6));
+map.attributionControl.setPrefix(false);
+map.zoomControl.setPosition("topright");
+map.attributionControl.addAttribution(
+  'Boundaries: <a href="https://gis.data.ca.gov/datasets/California::ca-state-assembly-districts-and-membership-2024-to-2026">CA Dept. of Technology</a>'
+  + ' | Cities: <a href="https://tigerweb.geo.census.gov/">U.S. Census Bureau</a>'
+  + ' | LA neighborhoods: <a href="https://egis-lacounty.hub.arcgis.com/">LA County</a>'
+  + ' | Coast: <a href="https://www.naturalearthdata.com/">Natural Earth</a>'
+  + ' | ZIPs: <a href="https://www.zippopotam.us/">Zippopotam.us</a>'
+  + ''
+);
+
+function makePane(name, z, interactive) {
+  const p = map.createPane(name);
+  p.style.zIndex = z;
+  if (!interactive) p.style.pointerEvents = "none";
+  return p;
+}
+makePane("ocean", 450, false);
+makePane("cityLines", 420, false);     // city boundaries, drawn over the district colors
+makePane("labels", 460, false);
+makePane("pin", 470, false);
+
+const CAN_HOVER = matchMedia("(hover: hover) and (pointer: fine)").matches;
+
+// Drag guard: a press that moved more than a few pixels, or that panned the map, is a drag, not a click,
+// so dragging never switches or closes the open district.
+const press = { x: 0, y: 0, dragged: false };
+map.getContainer().addEventListener("pointerdown", e => { press.x = e.clientX; press.y = e.clientY; press.dragged = false; }, true);
+map.on("dragstart", () => { press.dragged = true; });
+function wasDrag(e) {
+  const ev = e && (e.originalEvent || e);
+  if (press.dragged) return true;
+  return !!(ev && ev.clientX != null && Math.hypot(ev.clientX - press.x, ev.clientY - press.y) > 6);
+}
+
+const COLORS = {
+  D: css("--dem"), R: css("--rep"), edge: css("--edge"), ink: css("--ink"),
+  cityLine: css("--city-line"), districtLine: css("--district-line"),
+  ocean: css("--ocean"), coast: css("--coast"), halo: css("--coast-halo")
+};
+
+/* ---------- District styling ---------- */
+// An organization's color dot, or its logo if data.json has a "logo" link for it.
+const orgMark = o => '<span class="orgmark" aria-hidden="true">' +
+  (o.logo ? '<img src="' + escapeHtml(o.logo) + '" alt="" referrerpolicy="no-referrer" onerror="this.remove()">' : "") + "</span>";
+const orgStyle = o => o.color ? ' style="--org:' + escapeHtml(o.color) + '"' : "";
+// Built-in overlay: members who first take office December 7, 2026 ("isNew" in data.json).
+const NEW_OVERLAY = { id: "__new", name: "New members", short: "New members", color: "#a16207",
+                      summary: "take office December 7, 2026" };
+const endorsed = (m, org) => !!(m && (org === NEW_OVERLAY.id ? m.isNew : Array.isArray(m.endorsedBy) && m.endorsedBy.includes(org)));
+function styleFor(d) {
+  const m = byDistrict.get(d);
+  const off = state.overlay && !endorsed(m, state.overlay);
+  const fill = off ? "#9aa1ab" : m ? COLORS[m.party] : "#888";
+  if (state.overlay && d !== state.selected && d !== state.hovered)
+    return off ? { fillColor: fill, fillOpacity: 0.18, color: COLORS.districtLine, weight: 1, opacity: 0.35 }
+               : { fillColor: fill, fillOpacity: 0.62, color: COLORS.districtLine, weight: 2, opacity: 0.95 };
+  if (d === state.selected) return { fillColor: fill, fillOpacity: 0.55, color: COLORS.ink, weight: 4, opacity: 1 };
+  if (d === state.hovered) return { fillColor: fill, fillOpacity: 0.7, color: COLORS.ink, weight: 3, opacity: 1 };
+  const dim = state.selected != null;
+  return { fillColor: fill, fillOpacity: dim ? 0.22 : 0.52, color: COLORS.districtLine, weight: 1.9, opacity: dim ? 0.4 : 0.9 };
+}
+function restyle() {
+  updateRoster();
+  updateCityLines();
+  state.districts.forEach(x => x.layer.setStyle(styleFor(x.d)));
+  [state.hovered, state.selected].forEach(d => { if (d != null && state.layerByD.has(d)) state.layerByD.get(d).bringToFront(); });
+}
+
+/* ---------- Labels ---------- */
+const labelMarkers = LABELS.map(([text, lat, lng, kind, minZ, maxZ]) => ({
+  minZ, maxZ,
+  marker: L.marker([lat, lng], {
+    pane: "labels", interactive: false, keyboard: false,
+    icon: L.divIcon({ className: "lbl " + kind, html: "<span>" + escapeHtml(text) + "</span>", iconSize: [0, 0] })
+  })
+}));
+function updateLabels() {
+  const z = map.getZoom();
+  labelMarkers.forEach(({ minZ, maxZ, marker }) => {
+    const show = z >= minZ && z < maxZ;
+    if (show && !map.hasLayer(marker)) marker.addTo(map);
+    if (!show && map.hasLayer(marker)) map.removeLayer(marker);
+  });
+}
+map.on("zoomend", updateLabels);
+updateLabels();
+
+/* =====================================================================
+   6. LOAD DISTRICTS
+   ===================================================================== */
+
+function districtNumber(feature) {
+  const p = feature.properties || {};
+  const key = Object.keys(p).find(k => k.toLowerCase() === "district");
+  return key ? parseInt(p[key], 10) : NaN;
+}
+
+function indexDistrict(feature) {
+  const g = feature.geometry;
+  const polys = g.type === "Polygon" ? [g.coordinates] : g.coordinates;
+  let w = 180, s = 90, e = -180, n = -90;
+  polys.forEach(p => p[0].forEach(([x, y]) => { if (x < w) w = x; if (x > e) e = x; if (y < s) s = y; if (y > n) n = y; }));
+  return { polys, bbox: [w, s, e, n] };
+}
+
+function districtAt(lat, lng) {
+  const hit = state.districts.find(x => {
+    const [w, s, e, n] = x.bbox;
+    return lng >= w && lng <= e && lat >= s && lat <= n && x.polys.some(p => inPolygon(lng, lat, p));
+  });
+  return hit ? hit.d : null;
+}
+
+async function loadDistricts() {
+  const res = await fetch(SOURCES.districts);
+  if (!res.ok) throw new Error("HTTP " + res.status);
+  const gj = await res.json();
+  if (!gj.features || !gj.features.length) throw new Error("No districts returned");
+
+  const layer = L.geoJSON(gj, {
+    style: f => styleFor(districtNumber(f)),
+    onEachFeature: (f, lyr) => {
+      const d = districtNumber(f);
+      if (!byDistrict.has(d)) console.warn("No member listed for district", d);
+      state.layerByD.set(d, lyr);
+      state.districts.push(Object.assign({ d, feature: f, layer: lyr }, indexDistrict(f)));
+      // While a district is selected, hovering only highlights other districts; the pinned card doesn't move.
+      // Touch screens have no hover: a tap selects the district directly.
+      lyr.on("mouseover", e => { if (!CAN_HOVER) return; state.hovered = d; restyle(); trackMouse(e); if (state.selected == null) renderCard(d); });
+      lyr.on("mouseout", () => { if (!CAN_HOVER) return; state.hovered = null; restyle(); if (state.selected == null) renderCard(null); });
+      // Click a district to pin its card. Clicking a different district switches straight to it;
+      // clicking the open district again closes it. A drag never counts as a click.
+      lyr.on("click", e => {
+        if (wasDrag(e)) return;
+        if (state.selected === d) { clearSelection({ zoomOut: false }); trackMouse(e); if (CAN_HOVER) renderCard(state.hovered); }
+        else { state.hovered = CAN_HOVER ? d : null; selectDistrict(d, { zoom: true }); }
+      });
+    }
+  }).addTo(map);
+
+  const missing = MEMBERS.filter(m => !state.layerByD.has(m.d)).map(m => m.d);
+  if (missing.length) console.warn("Districts missing from boundary data:", missing);
+  return layer;
+}
+
+/* =====================================================================
+   7. OCEAN AND COASTLINE (hides any part of a district that is offshore)
+   ===================================================================== */
+
+// Clip a ring to a rectangle (Sutherland-Hodgman). Coordinates are [lng, lat].
+function clipRing(ring, box) {
+  const edges = [
+    [p => p[0] >= box.west,  (a, b) => [box.west,  a[1] + (b[1] - a[1]) * (box.west  - a[0]) / (b[0] - a[0])]],
+    [p => p[0] <= box.east,  (a, b) => [box.east,  a[1] + (b[1] - a[1]) * (box.east  - a[0]) / (b[0] - a[0])]],
+    [p => p[1] >= box.south, (a, b) => [a[0] + (b[0] - a[0]) * (box.south - a[1]) / (b[1] - a[1]), box.south]],
+    [p => p[1] <= box.north, (a, b) => [a[0] + (b[0] - a[0]) * (box.north - a[1]) / (b[1] - a[1]), box.north]]
+  ];
+  let out = ring;
+  for (const [inside, cut] of edges) {
+    const input = out; out = [];
+    for (let i = 0; i < input.length; i++) {
+      const cur = input[i], prev = input[(i + input.length - 1) % input.length];
+      if (inside(cur)) { if (!inside(prev)) out.push(cut(prev, cur)); out.push(cur); }
+      else if (inside(prev)) out.push(cut(prev, cur));
+    }
+    if (!out.length) break;
+  }
+  return out;
+}
+
+async function fetchLand() {
+  for (const url of SOURCES.land) {
+    try {
+      const res = await fetch(url);
+      if (res.ok) return await res.json();
+    } catch (e) { /* try the next source */ }
+  }
+  throw new Error("Coastline data unavailable");
+}
+
+async function loadOcean() {
+  const topo = await fetchLand();
+  const land = topojson.feature(topo, topo.objects.land);
+  const geoms = land.type === "FeatureCollection" ? land.features.map(f => f.geometry) : [land.geometry];
+  const polys = geoms.flatMap(g => g.type === "Polygon" ? [g.coordinates] : g.coordinates);
+
+  const holes = [];
+  polys.forEach(p => {
+    const ring = clipRing(p[0].slice(0, -1), OCEAN_BOX);
+    if (ring.length > 2) holes.push(ring.map(([x, y]) => [y, x]));
+  });
+  const B = OCEAN_BOX;
+  const frame = [[B.south, B.west], [B.south, B.east], [B.north, B.east], [B.north, B.west]];
+  const renderer = L.canvas({ pane: "ocean", padding: 0.5 });
+
+  L.polygon([frame, ...holes], { renderer, pane: "ocean", interactive: false, stroke: false, fillColor: COLORS.ocean, fillOpacity: 1 }).addTo(map);
+  const coast = holes.map(r => r.concat([r[0]]));
+  L.polyline(coast, { renderer, pane: "ocean", interactive: false, color: COLORS.halo, weight: 7, opacity: 0.7 }).addTo(map);
+  L.polyline(coast, { renderer, pane: "ocean", interactive: false, color: COLORS.coast, weight: 1.1, opacity: 1 }).addTo(map);
+}
+
+
+/* =====================================================================
+   7b. CITIES IN EACH DISTRICT
+   Every incorporated city's boundary is sampled on a fine grid and each sample point is
+   matched to a district. A city is listed in every district that holds a real share of it.
+   ===================================================================== */
+
+const KM2_PER_DEG2 = lat => 111.32 * 111.32 * Math.cos(lat * Math.PI / 180);
+function ringArea(r) {
+  let a = 0;
+  for (let i = 0, j = r.length - 1; i < r.length; j = i++) a += (r[j][0] + r[i][0]) * (r[j][1] - r[i][1]);
+  return Math.abs(a / 2);
+}
+function polysOf(g) { return g.type === "Polygon" ? [g.coordinates] : g.type === "MultiPolygon" ? g.coordinates : []; }
+function cityName(p) {
+  for (const k of ["BASENAME", "CDTFA_CITY", "CDT_NAME_SHORT", "CITY", "NAME"]) {
+    const key = Object.keys(p || {}).find(x => x.toUpperCase() === k);
+    if (key && p[key]) return String(p[key]).replace(/\s+(city|town)$/i, "").trim();
+  }
+  return null;
+}
+
+function sampleCity(name, polys, minShare = 0.05, minKm2 = 8) {
+  let w = 180, s = 90, e = -180, n = -90, areaDeg = 0;
+  polys.forEach(p => {
+    p[0].forEach(([x, y]) => { if (x < w) w = x; if (x > e) e = x; if (y < s) s = y; if (y > n) n = y; });
+    areaDeg += ringArea(p[0]) - p.slice(1).reduce((a, h) => a + ringArea(h), 0);
+  });
+  const areaKm2 = areaDeg * KM2_PER_DEG2((s + n) / 2);
+  const target = Math.min(4000, Math.max(300, areaKm2 / 0.25));   // about one sample per 0.25 km²
+  const step = Math.sqrt(areaDeg / target) || 0.001;
+  const counts = new Map(), firstPt = new Map(), inside = [];
+  let total = 0;
+  let row = 0;
+  for (let y = s + step / 2; y < n; y += step, row++) {
+    const shift = ((row * 0.618034) % 1) * step;   // stagger rows so straight boundaries aren't over-counted
+    for (let x = w + shift; x < e; x += step) {
+      if (!polys.some(p => inPolygon(x, y, p))) continue;
+      const d = districtAt(y, x);
+      if (d == null) continue;
+      total++;
+      if (inside.length < 6000) inside.push([y, x]);
+      counts.set(d, (counts.get(d) || 0) + 1);
+      if (!firstPt.has(d)) firstPt.set(d, [y, x]);
+    }
+  }
+  if (!total) {   // very small city: use the middle of its largest outline
+    const big = polys.reduce((a, p) => ringArea(p[0]) > ringArea(a[0]) ? p : a, polys[0])[0];
+    const cx = big.reduce((a, q) => a + q[0], 0) / big.length, cy = big.reduce((a, q) => a + q[1], 0) / big.length;
+    const d = districtAt(cy, cx);
+    return d == null ? null : { name, parts: [{ d, share: 1 }], point: [cy, cx], label: [cy, cx], areaKm2, polys };
+  }
+  // Label point: the sample inside the city closest to the middle of all its samples
+  const my = inside.reduce((a, q) => a + q[0], 0) / inside.length, mx = inside.reduce((a, q) => a + q[1], 0) / inside.length;
+  const label = inside.reduce((best, q) => (q[0] - my) ** 2 + (q[1] - mx) ** 2 < (best[0] - my) ** 2 + (best[1] - mx) ** 2 ? q : best, inside[0]);
+  const all = [...counts].map(([d, c]) => ({ d, share: c / total }));
+  const top = Math.max(...all.map(a => a.share));
+  // Keep a district if it holds at least 5% of the city or 8 km² of it. This ignores thin
+  // slivers where the city and district boundary data don't line up exactly.
+  const parts = all.filter(p => p.share >= minShare || p.share * areaKm2 >= minKm2 || p.share === top)
+    .sort((a, b) => b.share - a.share);
+  return { name, parts, point: firstPt.get(parts[0].d), label, areaKm2, polys };
+}
+
+function indexCities(list) {
+  state.cityIndex = list.filter(Boolean).map(c => Object.assign(c, { key: norm(c.name) }));
+  state.citiesByD = new Map();
+  state.cityIndex.forEach(c => c.parts.forEach(({ d, share }) => {
+    if (!state.citiesByD.has(d)) state.citiesByD.set(d, []);
+    state.citiesByD.get(d).push({ name: c.name, share });
+  }));
+  state.citiesByD.forEach(arr => arr.sort((a, b) => a.name.localeCompare(b.name)));
+  state.citiesReady = true;
+  renderCard(state.selected != null ? state.selected : state.hovered);
+}
+
+async function fetchCityFeatures() {
+  for (const url of SOURCES.cities) {
+    try {
+      const res = await fetch(url);
+      if (!res.ok) continue;
+      const gj = await res.json();
+      if (gj.error || !Array.isArray(gj.features) || gj.features.length < 100) continue;   // e.g. "token required"
+      return gj.features;
+    } catch (e) { /* try the next source */ }
+  }
+  throw new Error("No city boundary source available");
+}
+
+async function loadCities() {
+  try {
+    const features = await fetchCityFeatures();
+    const byName = new Map();   // merge cities stored as several pieces
+    features.forEach(f => {
+      const name = cityName(f.properties);
+      if (!name || !f.geometry) return;
+      if (!byName.has(name)) byName.set(name, []);
+      byName.get(name).push(...polysOf(f.geometry));
+    });
+    const entries = [...byName], out = [];
+    for (let i = 0; i < entries.length; i++) {        // small batches keep the page responsive
+      out.push(sampleCity(entries[i][0], entries[i][1]));
+      if (i % 12 === 11) await new Promise(r => setTimeout(r, 0));
+    }
+    indexCities(out);
+    drawCities(out.filter(Boolean));
+    loadNeighborhoods();
+  } catch (e) {
+    console.warn("City boundaries not loaded; using the approximate backup list.", e);
+    indexCities(PLACES.map(([name, lat, lng]) => {
+      const d = districtAt(lat, lng);
+      return d == null ? null : { name, parts: [{ d, share: 1 }], point: [lat, lng] };
+    }));
+  }
+}
+
+/* Neighborhoods (Los Angeles County). Matched to districts the same way as cities.
+   Names that are also incorporated cities are left out, since those already appear under Cities. */
+state.hoodsByD = new Map();
+
+// Neighborhood name for a feature, or null if it isn't a neighborhood (e.g. it's a whole city).
+function neighborhoodName(props, kind, cityKeys) {
+  const vals = Object.values(props || {}).filter(v => typeof v === "string");
+  if (kind === "csa") {
+    for (const v of vals) {                            // "Los Angeles - Echo Park", "Unincorporated - East Los Angeles"
+      const m = v.match(/^(Los Angeles|Unincorporated)\s*-\s*(.+)$/);
+      if (m) return m[2].trim();
+    }
+    return null;
+  }
+  const key = Object.keys(props || {}).find(k => k.toLowerCase() === "name");
+  const name = key ? String(props[key]).trim() : null;
+  return name && !cityKeys.has(norm(name)) ? name : null;
+}
+
+async function loadNeighborhoods() {
+  const cityKeys = new Set(state.cityIndex.map(c => c.key));
+  for (const src of SOURCES.neighborhoods) {
+    try {
+      const res = await fetch(src.url);
+      if (!res.ok) continue;
+      const gj = await res.json();
+      if (gj.error || !Array.isArray(gj.features) || gj.features.length < 50) continue;
+      const byName = new Map();
+      gj.features.forEach(f => {
+        const name = neighborhoodName(f.properties, src.kind, cityKeys);
+        if (!name || !f.geometry) return;
+        if (!byName.has(name)) byName.set(name, []);
+        byName.get(name).push(...polysOf(f.geometry));
+      });
+      if (byName.size < 50) continue;
+      const hoods = new Map();
+      let i = 0;
+      for (const [name, polys] of byName) {
+        // A neighborhood counts if the district holds at least 10% of it or 1.5 km² of it.
+        const r = sampleCity(name, polys, 0.10, 1.5);
+        if (r) r.parts.forEach(({ d }) => { if (!hoods.has(d)) hoods.set(d, new Set()); hoods.get(d).add(name); });
+        if (++i % 10 === 0) await new Promise(r => setTimeout(r, 0));
+      }
+      state.hoodsByD = new Map([...hoods].map(([d, s]) => [d, [...s].sort((a, b) => a.localeCompare(b))]));
+      renderCard(state.selected != null ? state.selected : state.hovered);
+      return;
+    } catch (e) { /* try the next source */ }
+  }
+  console.warn("Neighborhood boundaries not loaded.");
+}
+function neighborhoodList(d) {
+  return (state.hoodsByD.get(d) || []).map(escapeHtml).join(", ");
+}
+
+/* City outlines and names. Names are placed largest city first and skipped where they would overlap. */
+let cityLabels = [];
+// City outlines stay hidden when zoomed out, for a cleaner map. They appear for the district you
+// hover or open, and for every city once you zoom in to CITY_LINES_ZOOM or closer.
+const CITY_LINES_ZOOM = 10;
+let cityShapes = [], cityLinesKey = null;
+function drawCities(cities) {
+  const renderer = L.canvas({ pane: "cityLines", padding: 0.5 });
+  cityShapes = cities.map(c => ({
+    ds: new Set((c.parts || []).map(p => p.d)),
+    layers: c.polys.map(p => L.polygon(p.map(r => r.map(([x, y]) => [y, x])), {
+      renderer, pane: "cityLines", interactive: false, fill: false,
+      color: COLORS.cityLine, weight: 1, opacity: 0.75, dashArray: "4 3"
+    }))
+  }));
+  cityLinesKey = null;
+  updateCityLines();
+  map.on("zoomend", updateCityLines);
+  cityLabels = cities.slice().sort((a, b) => b.areaKm2 - a.areaKm2).map(c => ({
+    area: c.areaKm2, name: c.name, latlng: L.latLng(c.label),
+    marker: L.marker(c.label, { pane: "labels", interactive: false, keyboard: false,
+      icon: L.divIcon({ className: "lbl city" + (c.areaKm2 > 150 ? " big" : ""), html: "<span>" + escapeHtml(c.name) + "</span>", iconSize: [0, 0] }) })
+  }));
+  updateCityLabels();
+  map.on("zoomend moveend", updateCityLabels);
+}
+function updateCityLines() {
+  if (!cityShapes.length) return;
+  const all = map.getZoom() >= CITY_LINES_ZOOM;
+  const focus = [state.hovered, state.selected].filter(d => d != null);
+  const key = all ? "all" : focus.join(",");
+  if (key === cityLinesKey) return;   // nothing changed
+  cityLinesKey = key;
+  cityShapes.forEach(c => {
+    const show = all || focus.some(d => c.ds.has(d));
+    c.layers.forEach(l => {
+      if (show && !map.hasLayer(l)) l.addTo(map);
+      else if (!show && map.hasLayer(l)) map.removeLayer(l);
+    });
+  });
+}
+function updateCityLabels() {
+  const z = map.getZoom(), size = map.getSize(), placed = [];
+  const minArea = z < 6.5 ? 600 : z < 7.5 ? 150 : z < 8.5 ? 40 : z < 9.5 ? 10 : z < 10.5 ? 2 : 0;
+  cityLabels.forEach(c => {
+    let show = false;
+    if (c.area >= minArea) {
+      const p = map.latLngToContainerPoint(c.latlng);
+      if (p.x > -60 && p.y > -20 && p.x < size.x + 60 && p.y < size.y + 20) {
+        const w = c.name.length * (c.area > 150 ? 8.7 : 7.6) + 12, h = 20;
+        const r = [p.x - w / 2, p.y - h / 2, p.x + w / 2, p.y + h / 2];
+        if (!placed.some(q => r[0] < q[2] && r[2] > q[0] && r[1] < q[3] && r[3] > q[1])) { placed.push(r); show = true; }
+      }
+    }
+    if (show && !map.hasLayer(c.marker)) c.marker.addTo(map);
+    if (!show && map.hasLayer(c.marker)) map.removeLayer(c.marker);
+  });
+}
+
+/* =====================================================================
+   8. MEMBER CARD
+   ===================================================================== */
+
+function cityList(d) {
+  if (!state.citiesReady) return "<small>Finding cities…</small>";
+  const list = state.citiesByD.get(d) || [];
+  if (!list.length) return "<small>No incorporated cities (unincorporated areas only)</small>";
+  return list.map(c => escapeHtml(c.name) + (c.share < 0.95 ? " <small>(part)</small>" : "")).join(", ");
+}
+
+function renderCard(d) {
+  const card = $("card");
+  const m = d != null ? byDistrict.get(d) : null;
+  if (!m) { card.hidden = true; return; }
+
+  const photo = photoFor(m);
+  const rows = CARD_ROWS.map(r => [r.label, r.value(m, cityList(d))]).filter(([, v]) => v);
+  const docked = d === state.selected;  // a clicked/searched district: the card stays put so you can use it
+
+  card.className = m.party + (docked ? " docked" : "");
+  card.setAttribute("aria-label", "District " + d + " member details");
+  card.hidden = false;
+  card.innerHTML =
+    (docked ? '<button type="button" class="close" data-action="close" aria-label="Close">&times;</button>' : "") +
+    '<div class="head">' +
+      (docked ? '<button type="button" class="facebtn" data-action="yearbook" aria-label="Open the caucus yearbook for ' + escapeHtml(m.name) + '">' : "") +
+      '<div class="face ' + m.party + '">' + escapeHtml(initials(m.name)) +
+        (photo ? '<img src="' + escapeHtml(photo) + '" alt="" referrerpolicy="no-referrer" onerror="this.remove()">' : "") +
+      "</div>" +
+      (docked ? '<span class="ybtag">Yearbook</span></button>' : "") +
+      "<div>" +
+        '<div class="dist">District ' + d + '<span class="badge">' + PARTY[m.party] + "</span></div>" +
+        '<div class="name">' + escapeHtml(m.name) + "</div>" +
+        (m.isNew ? '<div class="note">New member</div>' : "") +
+      "</div>" +
+    "</div>" +
+    "<dl>" + rows.map(([k, v]) => "<dt>" + escapeHtml(k) + "</dt><dd>" + v + "</dd>").join("") + "</dl>" +
+    (docked ? '<div class="actions"><button type="button" data-action="reset">Show all of California</button></div>'
+            : '<p class="hint">Click the district to keep this card open and use its links. Click it again to close.</p>');
+  placeCard();
+}
+
+// While hovering, the card trails the cursor. When a district is selected, it docks on the
+// right side of the map, vertically centered. On phones it sits at the bottom of the screen.
+function trackMouse(e) {
+  const ev = e && (e.originalEvent || e);
+  if (ev && ev.clientX != null) state.mouse = { x: ev.clientX, y: ev.clientY };
+}
+function placeCard() {
+  const card = $("card");
+  if (card.hidden || matchMedia("(max-width:640px)").matches) return;
+  const w = card.offsetWidth, h = card.offsetHeight, vw = innerWidth, vh = innerHeight, gap = 28, pad = 12;
+  const box = $("map").getBoundingClientRect();
+  let x, y;
+  if (!card.classList.contains("docked") && state.mouse) {
+    x = state.mouse.x + gap;
+    y = state.mouse.y + gap;
+    if (x + w > vw - pad) x = state.mouse.x - w - gap;   // not enough room on the right: flip left
+    if (y + h > vh - pad) y = state.mouse.y - h - gap;   // not enough room below: flip up
+  } else {
+    x = box.right - w - 24;
+    y = box.top + (box.height - h) / 2;
+  }
+  x = Math.max(pad, Math.min(x, vw - w - pad));
+  y = Math.max(box.top + pad, Math.min(y, vh - h - pad));
+  card.style.transform = "translate(" + Math.round(x) + "px," + Math.round(y) + "px)";
+}
+map.on("click", e => { if (wasDrag(e)) return; if (!CAN_HOVER && state.selected != null && districtAt(e.latlng.lat, e.latlng.lng) == null) clearSelection({ zoomOut: false }); });
+map.on("mousemove", e => { if (state.hovered != null && state.selected == null) { trackMouse(e); placeCard(); } });
+window.addEventListener("resize", placeCard);
+
+$("card").addEventListener("click", e => {
+  if (e.target.closest('[data-action="reset"]')) clearSelection();
+  else if (e.target.closest('[data-action="close"]')) clearSelection({ zoomOut: false });
+  else if (e.target.closest('[data-action="yearbook"]')) openYearbook(state.selected);
+});
+document.addEventListener("keydown", e => { if (e.key === "Escape" && $("yb").hidden && state.selected != null && document.activeElement !== input) clearSelection({ zoomOut: false }); });
+
+/* =====================================================================
+   9. SELECTING A DISTRICT
+   ===================================================================== */
+
+function setPin(lat, lng) {
+  if (state.pin) map.removeLayer(state.pin);
+  state.pin = lat == null ? null : L.circleMarker([lat, lng], {
+    pane: "pin", radius: 7, color: COLORS.ink, weight: 3, fillColor: "#fff", fillOpacity: 1, interactive: false
+  }).addTo(map);
+}
+
+function selectDistrict(d, { zoom = true, pin = null } = {}) {
+  if (!byDistrict.has(d)) return;
+  if (!state.layerByD.size) { state.pendingSelect = { d, zoom, pin }; return; }   // boundaries still loading
+  state.selected = d;
+  setPin(pin ? pin[0] : null, pin ? pin[1] : null);
+  restyle();
+  renderCard(d);
+  const lyr = state.layerByD.get(d);
+  if (zoom && lyr) {
+    const wide = !matchMedia("(max-width:640px)").matches;
+    map.flyToBounds(lyr.getBounds(), {
+      paddingTopLeft: [rosterPad(), 40],
+      paddingBottomRight: wide ? [$("card").offsetWidth + 60, 40] : [20, Math.round(innerHeight * 0.5) + 20],
+      maxZoom: 12, duration: 0.8
+    });
+  }
+  if (location.hash !== "#district-" + d) history.replaceState(null, "", "#district-" + d);
+}
+
+function clearSelection({ zoomOut = true } = {}) {
+  state.selected = null;
+  setPin(null);
+  restyle();
+  renderCard(null);
+  setStatus("");
+  history.replaceState(null, "", location.pathname + location.search);
+  if (zoomOut) map.flyToBounds(CA_BOUNDS, { duration: 0.8 });
+}
+
+function districtFromHash() {
+  const m = location.hash.match(/^#district-(\d{1,2})$/);
+  return m ? parseInt(m[1], 10) : null;
+}
+window.addEventListener("hashchange", () => { const d = districtFromHash(); if (d) selectDistrict(d); });
+
+
+/* =====================================================================
+   9b. MEMBERS BOX (left side of the map)
+   Every member in district order. Click a name to zoom to the district and open its card;
+   hover a name to highlight its district. Folds into a "Members" button on phones.
+   ===================================================================== */
+
+const roster = $("roster"), rosterList = $("rosterlist"), rosterQ = $("rosterq");
+const NARROW = () => matchMedia("(max-width:640px)").matches;
+let rosterLastSel = null;
+
+function setRosterOpen(open) {
+  roster.classList.toggle("collapsed", !open);
+  $("rostertoggle").setAttribute("aria-expanded", String(open));
+}
+setRosterOpen(!NARROW());
+$("rostertoggle").addEventListener("click", () => {
+  const open = roster.classList.contains("collapsed");
+  setRosterOpen(open);
+  if (open && !NARROW()) rosterQ.focus({ preventScroll: true });
+});
+
+// Room to leave on the left when zooming, so the district doesn't land behind the box.
+function rosterPad() {
+  return !NARROW() && !roster.classList.contains("collapsed") ? roster.offsetWidth + 36 : 40;
+}
+
+function buildRoster() {
+  $("rostercount").textContent = "(" + MEMBERS.length + ")";
+  rosterList.innerHTML = MEMBERS.slice().sort((a, b) => a.d - b.d).map(m =>
+    '<li class="' + m.party + '" data-d="' + m.d + '"><button type="button">' +
+      '<span class="rn">' + m.d + "</span>" +
+      '<span class="rname"><span class="pd"></span>' + escapeHtml(m.name) + "</span>" +
+      '<span class="rsub">' + PARTY[m.party] + " · " + escapeHtml(m.counties) + (m.isNew ? " · New" : "") + "</span>" +
+    "</button></li>").join("");
+  MEMBERS.forEach(m => { m.rosterText = norm(m.name + " " + m.counties + " " + PARTY[m.party]); });
+  updateRoster();
+}
+
+function filterRoster() {
+  const q = norm(rosterQ.value), num = q.replace(/^(?:ad|district|d)\s*/, "");
+  let shown = 0;
+  rosterList.querySelectorAll("li").forEach(li => {
+    const m = byDistrict.get(+li.dataset.d);
+    const ok = (!q || (/^\d{1,2}$/.test(num) ? String(m.d) === num || String(m.d).startsWith(num)
+                                              : q.split(" ").every(t => m.rosterText.includes(t)))) &&
+               (!state.overlay || endorsed(m, state.overlay));
+    li.hidden = !ok; if (ok) shown++;
+  });
+  $("rosterempty").hidden = shown > 0;
+  $("rostercount").textContent = shown === MEMBERS.length ? "(" + MEMBERS.length + ")" : "(" + shown + " of " + MEMBERS.length + ")";
+}
+rosterQ.addEventListener("input", filterRoster);
+rosterQ.addEventListener("keydown", e => {   // Enter opens the first match
+  if (e.key !== "Enter") return;
+  const first = [...rosterList.querySelectorAll("li")].find(li => !li.hidden);
+  if (first) first.querySelector("button").click();
+});
+
+rosterList.addEventListener("click", e => {
+  const li = e.target.closest("li"); if (!li) return;
+  const d = +li.dataset.d;
+  if (state.selected === d) { selectDistrict(d, { zoom: true }); return; }   // re-center
+  selectDistrict(d, { zoom: true });
+  const m = byDistrict.get(d);
+  setStatus("District " + d + ": " + escapeHtml(m.name));
+  if (NARROW()) setRosterOpen(false);   // phones: get the list out of the way of the map and card
+});
+rosterList.addEventListener("mouseover", e => {
+  if (!CAN_HOVER) return;
+  const li = e.target.closest("li"); if (!li) return;
+  const d = +li.dataset.d;
+  if (state.hovered !== d) { state.hovered = d; restyle(); }
+});
+rosterList.addEventListener("mouseleave", () => { if (!CAN_HOVER) return; state.hovered = null; restyle(); });
+
+function updateRoster() {
+  if (!rosterList || !rosterList.firstChild) return;
+  rosterList.querySelectorAll("li").forEach(li => {
+    const d = +li.dataset.d;
+    li.classList.toggle("sel", d === state.selected);
+    li.classList.toggle("hov", d === state.hovered && d !== state.selected);
+  });
+  if (state.selected !== rosterLastSel) {   // keep the open member in view in the list
+    rosterLastSel = state.selected;
+    const li = state.selected != null && rosterList.querySelector('li[data-d="' + state.selected + '"]');
+    if (li && !li.hidden) {
+      const top = li.offsetTop, h = li.offsetHeight, st = rosterList.scrollTop, vh = rosterList.clientHeight;
+      if (top < st || top + h > st + vh) rosterList.scrollTop = top - vh / 2 + h / 2;
+    }
+  }
+}
+
+
+/* =====================================================================
+   9c. ENDORSEMENT OVERLAYS (one group at a time)
+   Buttons come from "organizations" in data.json. Turning one on keeps that group's endorsed
+   members in party color, grays out everyone else, filters the members box and shows the party split.
+   ===================================================================== */
+
+function buildOverlays() {
+  $("orgbtns").innerHTML = [NEW_OVERLAY].concat(ORGS).map(o =>
+    '<button type="button" class="org" data-org="' + escapeHtml(o.id) + '" aria-pressed="false"' + orgStyle(o) + ' title="' + escapeHtml(o.name) + '">' +
+      orgMark(o) + escapeHtml(o.short || o.name) + "</button>").join(" ");
+  $("overlays").hidden = false;
+}
+$("orgbtns").addEventListener("click", e => {
+  const b = e.target.closest("button.org"); if (!b) return;
+  setOverlay(state.overlay === b.dataset.org ? null : b.dataset.org);
+});
+$("ovsum").addEventListener("click", e => { if (e.target.closest("[data-clear]")) setOverlay(null); });
+
+function setOverlay(id) {
+  state.overlay = id;
+  document.querySelectorAll("#orgbtns button.org").forEach(b => b.setAttribute("aria-pressed", String(b.dataset.org === id)));
+  const sum = $("ovsum");
+  if (!id) { sum.hidden = true; sum.innerHTML = ""; }
+  else {
+    const o = id === NEW_OVERLAY.id ? NEW_OVERLAY : ORGS.find(x => x.id === id), list = MEMBERS.filter(m => endorsed(m, id));
+    const n = { D: list.filter(m => m.party === "D").length, R: list.filter(m => m.party === "R").length };
+    const src = o.source ? ' · <a href="' + escapeHtml(o.source) + '" target="_blank" rel="noopener">source</a>' : (o.sourceNote ? " · " + escapeHtml(o.sourceNote) : "");
+    sum.style.setProperty("--org", o.color || "");
+    sum.innerHTML = '<b class="orgname">' + escapeHtml(o.name) + "</b>" +
+      (o.summary ? ": " + list.length + " of the 80 members " + escapeHtml(o.summary) + ":"
+                 : " endorsed " + list.length + " of the 80 members" + (o.cycle ? " (" + escapeHtml(o.cycle) + ")" : "") + ":") +
+      '<span class="sp D">' + n.D + " Democrats</span>" + '<span class="sp R">' + n.R + " Republicans</span>" +
+      src + '<button type="button" data-clear>Clear</button>';
+    sum.hidden = false;
+  }
+  restyle();
+  filterRoster();
+  renderCard(state.selected != null ? state.selected : state.hovered);
+}
+
+
+/* =====================================================================
+   9d. CAUCUS YEARBOOK
+   Click a member's photo on their open card. Shows the colleagues they share each caucus with,
+   as a grid of faces, plus who they share the most caucuses with. Click any face to jump to
+   that person's yearbook; "Show on map" closes it and opens their district.
+   Membership only: caucus leadership titles are left out on purpose (they change each session).
+   ===================================================================== */
+
+const yb = $("yb"), ybPanel = $("ybpanel");
+let ybTrail = [], ybReturnFocus = null;
+
+function faceHtml(m) {
+  const photo = photoFor(m);
+  return '<span class="face ' + m.party + '">' + escapeHtml(initials(m.name)) +
+    (photo ? '<img src="' + escapeHtml(photo) + '" alt="" referrerpolicy="no-referrer" loading="lazy" onerror="this.remove()">' : "") + "</span>";
+}
+function caucusName(id) { const c = CAUCUSES.find(x => x.id === id); return c ? c.name : id; }
+function sharedWith(m, o) { return (m.caucuses || []).filter(id => (o.caucuses || []).includes(id)); }
+
+function ybCard(o, sharedCount) {
+  return '<button type="button" class="ybcard" data-yb="' + o.d + '">' + faceHtml(o) +
+    '<span class="nm">' + escapeHtml(o.name) + "</span>" +
+    '<span class="meta">AD ' + o.d + " · " + PARTY[o.party] + "</span>" +
+    (sharedCount ? '<span class="shared" title="' + sharedCount + ' caucuses in common">' + sharedCount + " shared</span>" : "") +
+    "</button>";
+}
+
+function openYearbook(d, fromTrail) {
+  const m = byDistrict.get(d); if (!m) return;
+  if (yb.hidden) { ybTrail = []; ybReturnFocus = document.activeElement; }
+  else if (!fromTrail && ybPanel.dataset.d && +ybPanel.dataset.d !== d) ybTrail.push(+ybPanel.dataset.d);
+  ybPanel.dataset.d = d;
+
+  const mine = CAUCUSES.filter(c => (m.caucuses || []).includes(c.id));
+  const others = MEMBERS.filter(o => o.d !== d);
+  const closest = others.map(o => ({ o, n: sharedWith(m, o).length })).filter(x => x.n > 0)
+    .sort((a, b) => b.n - a.n || a.o.d - b.o.d);
+  const top = closest.filter(x => x.n >= 2).slice(0, 12);
+  const back = ybTrail.length ? byDistrict.get(ybTrail[ybTrail.length - 1]) : null;
+
+  let html =
+    '<button type="button" id="ybclose" aria-label="Close yearbook">&times;</button>' +
+    '<div class="ybtop">' + faceHtml(m) + "<div>" +
+      '<h2 id="ybtitle">' + escapeHtml(m.name) + "</h2>" +
+      '<div class="sub">District ' + m.d + " · " + PARTY[m.party] + " · " + escapeHtml(m.counties) + (m.isNew ? " · New member" : "") + "</div>" +
+      '<div class="sub">' + (mine.length ? "In " + mine.length + " caucus" + (mine.length > 1 ? "es" : "") + " · connected to " + closest.length + " colleagues" : "") + "</div>" +
+    "</div></div>" +
+    '<div class="ybbar">' + (back ? '<button type="button" data-ybback>&larr; Back to ' + escapeHtml(back.name) + "</button>" : "") +
+      '<button type="button" data-ybmap="' + m.d + '">Show on map</button></div>';
+
+  if (!mine.length) {
+    html += '<p class="ybnote">' + (m.isNew
+      ? "New member: caucus rosters for the 2027–28 session haven't been posted yet."
+      : "Not listed on any of the caucus rosters collected so far.") + "</p>";
+  } else {
+    if (top.length) html += '<section class="ybsec"><h3>Most shared caucuses <small>colleagues in 2 or more of the same caucuses</small></h3>' +
+      '<div class="ybgrid">' + top.map(x => ybCard(x.o, x.n)).join("") + "</div></section>";
+    mine.forEach(c => {
+      const fellows = others.filter(o => (o.caucuses || []).includes(c.id)).sort((a, b) => a.d - b.d);
+      html += '<section class="ybsec"><h3>' + escapeHtml(c.name) + " <small>" + fellows.length + " colleague" + (fellows.length === 1 ? "" : "s") + "</small></h3>" +
+        (fellows.length ? '<div class="ybgrid">' + fellows.map(o => ybCard(o)).join("") + "</div>" : '<p class="ybnote">No other members listed yet.</p>') +
+        "</section>";
+    });
+    html += '<p class="ybnote">From each caucus\'s own 2025–26 member list; new members will be added when 2027–28 rosters are posted.</p>';
+  }
+  ybPanel.innerHTML = html;
+  ybPanel.scrollTop = 0;
+  yb.hidden = false;
+  document.body.style.overflow = "hidden";
+  $("ybclose").focus({ preventScroll: true });
+}
+
+function closeYearbook() {
+  yb.hidden = true;
+  document.body.style.overflow = "";
+  delete ybPanel.dataset.d;
+  ybTrail = [];
+  if (ybReturnFocus && ybReturnFocus.focus) ybReturnFocus.focus({ preventScroll: true });
+}
+
+yb.addEventListener("click", e => {
+  if (e.target === yb || e.target.closest("#ybclose")) { closeYearbook(); return; }
+  const card = e.target.closest("[data-yb]"), back = e.target.closest("[data-ybback]"), mapBtn = e.target.closest("[data-ybmap]");
+  if (card) openYearbook(+card.dataset.yb);
+  else if (back) openYearbook(ybTrail.pop(), true);
+  else if (mapBtn) { const d = +mapBtn.dataset.ybmap; closeYearbook(); selectDistrict(d, { zoom: true }); }
+});
+document.addEventListener("keydown", e => {
+  if (yb.hidden) return;
+  if (e.key === "Escape") { e.stopPropagation(); closeYearbook(); }
+  else if (e.key === "Tab") {   // keep keyboard focus inside the yearbook
+    const f = [...ybPanel.querySelectorAll("button")]; if (!f.length) return;
+    if (e.shiftKey && document.activeElement === f[0]) { f[f.length - 1].focus(); e.preventDefault(); }
+    else if (!e.shiftKey && document.activeElement === f[f.length - 1]) { f[0].focus(); e.preventDefault(); }
+  }
+}, true);
+
+/* =====================================================================
+   10. SEARCH (ZIP code, district number, name, or city)
+   ===================================================================== */
+
+const input = $("q"), list = $("sugg");
+let items = [], active = -1;
+
+function setStatus(html) { $("status").innerHTML = html; }
+
+function memberItem(m) {
+  return {
+    dot: m.party, title: m.name, sub: "District " + m.d + ", " + PARTY[m.party],
+    run: () => { input.value = m.name; selectDistrict(m.d); setStatus("District " + m.d + ": " + escapeHtml(m.name)); }
+  };
+}
+
+function buildItems(raw) {
+  const q = norm(raw);
+  if (!q) return [];
+
+  if (/^\d{5}$/.test(q)) return [{ dot: "", title: "Find the district for ZIP " + q, sub: "California ZIP codes", run: () => lookupZip(q) }];
+
+  const dm = q.match(/^(?:assembly district |district |dist |ad |d)?(\d{1,2})$/);
+  if (dm) {
+    const m = byDistrict.get(parseInt(dm[1], 10));
+    return m ? [memberItem(m)] : [];
+  }
+  if (/^\d+$/.test(q)) return [];
+
+  const tokens = q.split(" ");
+  const scored = MEMBERS.map(m => {
+    const words = m.key.split(" ");
+    if (!tokens.every(t => words.some(w => w.startsWith(t)) || m.key.includes(t))) return null;
+    const last = words[words.length - 1] === "jr" ? words[words.length - 2] : words[words.length - 1];
+    const score = (last.startsWith(tokens[0]) ? 0 : 1) + (words[0].startsWith(tokens[0]) ? 0 : 0.5);
+    return { m, score };
+  }).filter(Boolean).sort((a, b) => a.score - b.score || a.m.d - b.m.d).slice(0, 6);
+  const out = scored.map(x => memberItem(x.m));
+
+  if (q.length >= 3) {
+    const pool = state.citiesReady ? state.cityIndex
+      : PLACES.map(([name, lat, lng]) => ({ name, key: norm(name), parts: null, point: [lat, lng] }));
+    pool.filter(c => c.key.startsWith(q)).slice(0, 4).forEach(c => out.push(cityItem(c)));
+  }
+  return out;
+}
+
+function cityItem(c) {
+  const parts = c.parts || [];
+  const main = parts.length ? byDistrict.get(parts[0].d) : null;
+  const sub = !parts.length ? "City"
+    : parts.length === 1 ? "City in District " + parts[0].d + ", " + main.name
+    : "City split across Districts " + parts.map(p => p.d).join(", ");
+  return {
+    dot: main ? main.party : "", title: c.name, sub,
+    run: () => {
+      const d = parts.length ? parts[0].d : districtAt(c.point[0], c.point[1]);
+      if (!d) { setStatus("Couldn't place " + escapeHtml(c.name) + " in a district."); return; }
+      input.value = c.name;
+      selectDistrict(d, { pin: c.point });
+      setStatus(parts.length > 1
+        ? escapeHtml(c.name) + " is split across Districts " + parts.map(p => p.d).join(", ") + ". Showing District " + d + ", which covers the largest share."
+        : escapeHtml(c.name) + " is in District " + d + ", represented by " + escapeHtml(byDistrict.get(d).name) + ".");
+    }
+  };
+}
+
+function drawList() {
+  list.innerHTML = items.map((it, i) =>
+    '<li role="option" id="opt' + i + '" aria-selected="' + (i === active) + '" data-i="' + i + '">' +
+      '<span class="dot ' + it.dot + '"></span><span><span class="t">' + escapeHtml(it.title) + '</span><br><span class="s">' + escapeHtml(it.sub) + "</span></span></li>"
+  ).join("");
+  list.hidden = !items.length;
+  input.setAttribute("aria-expanded", String(!!items.length));
+  input.setAttribute("aria-activedescendant", active >= 0 ? "opt" + active : "");
+}
+function closeList() { items = []; active = -1; drawList(); }
+function runItem(i) { const it = items[i]; closeList(); if (it) it.run(); }
+
+input.addEventListener("input", () => { items = buildItems(input.value); active = items.length ? 0 : -1; drawList(); });
+input.addEventListener("keydown", e => {
+  if (e.key === "ArrowDown" && items.length) { active = (active + 1) % items.length; drawList(); e.preventDefault(); }
+  else if (e.key === "ArrowUp" && items.length) { active = (active - 1 + items.length) % items.length; drawList(); e.preventDefault(); }
+  else if (e.key === "Enter") {
+    e.preventDefault();
+    if (!items.length) items = buildItems(input.value);
+    if (items.length) runItem(Math.max(active, 0));
+    else if (input.value.trim()) setStatus("No match. Try a 5-digit ZIP code, a district number from 1 to 80, or a member's name.");
+  }
+  else if (e.key === "Escape") closeList();
+});
+list.addEventListener("mousedown", e => { const li = e.target.closest("li"); if (li) { e.preventDefault(); runItem(+li.dataset.i); } });
+input.addEventListener("blur", () => setTimeout(closeList, 120));
+
+async function lookupZip(zip) {
+  setStatus("Looking up ZIP " + zip + "…");
+  try {
+    const res = await fetch(SOURCES.zip(zip));
+    if (res.status === 404) { setStatus("ZIP " + zip + " wasn't found. Check the number and try again."); return; }
+    if (!res.ok) throw new Error("HTTP " + res.status);
+    const data = await res.json();
+    const place = data.places && data.places[0];
+    if (!place) throw new Error("No place data");
+    if (place["state abbreviation"] !== "CA") { setStatus("ZIP " + zip + " is in " + escapeHtml(place.state) + ", not California."); return; }
+    const lat = parseFloat(place.latitude), lng = parseFloat(place.longitude);
+    if (!state.layerByD.size) { setStatus("District boundaries are still loading. Try again in a moment."); return; }
+    const d = districtAt(lat, lng);
+    if (!d) { setStatus("ZIP " + zip + " (" + escapeHtml(place["place name"]) + ") couldn't be placed in a district."); return; }
+    selectDistrict(d, { pin: [lat, lng] });
+    setStatus("ZIP " + zip + " (" + escapeHtml(place["place name"]) + ") is centered in District " + d + ", represented by " +
+      escapeHtml(byDistrict.get(d).name) + '. A ZIP can cross district lines. For an exact address, use <a href="' + SOURCES.findYourRep + '" target="_blank" rel="noopener">Find Your Rep</a>.');
+  } catch (e) {
+    setStatus('ZIP lookup isn\'t available right now. Try a district number or name, or use <a href="' + SOURCES.findYourRep + '" target="_blank" rel="noopener">Find Your Rep</a>.');
+  }
+}
+
+/* =====================================================================
+   11. PARTY TALLY
+   ===================================================================== */
+
+function drawTally() {
+  const n = { D: 0, R: 0 };
+  MEMBERS.forEach(m => { n[m.party]++; });
+  $("bar").innerHTML = ["D", "R"].map(p => '<span style="width:' + (n[p] / MEMBERS.length * 100) + "%;background:" + COLORS[p] + '"></span>').join("");
+  $("bar").setAttribute("aria-label", n.D + " Democrats and " + n.R + " Republicans");
+  $("tallytext").innerHTML = "<b>" + n.D + "</b> Democrats, <b>" + n.R + "</b> Republicans";
+}
+
+/* =====================================================================
+   12. START
+   ===================================================================== */
+
+(async function start() {
+  const first = districtFromHash();
+  if (first) state.pendingSelect = { d: first, zoom: true, pin: null };
+
+  loadOcean().catch(e => console.warn("Ocean layer not loaded; districts are not trimmed to the coast.", e));
+
+  try {
+    await loadMemberData();
+    drawTally();
+    buildRoster();
+    buildOverlays();
+  } catch (e) {
+    console.error(e);
+    $("notice").innerHTML = "Couldn't load the member list (data.json). Make sure data.json is uploaded next to index.html. " +
+      "If you opened this page straight from your computer, the browser blocks the file: view it on your GitHub Pages site instead.";
+    return;
+  }
+
+  try {
+    await loadDistricts();
+    $("notice").hidden = true;
+    loadCities();
+    if (state.pendingSelect) { const p = state.pendingSelect; state.pendingSelect = null; selectDistrict(p.d, p); }
+  } catch (e) {
+    console.error(e);
+    $("notice").innerHTML = "Couldn't load district boundaries. Check your internet connection and reload. If it keeps failing, the state's data source may have moved: " +
+      '<a href="https://gis.data.ca.gov/datasets/California::ca-state-assembly-districts-and-membership-2024-to-2026">dataset page</a>.';
+  }
+})();
+</script>
+</body>
+</html>
