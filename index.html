@@ -304,7 +304,7 @@ button.org[aria-pressed=true] .orgmark{box-shadow:0 0 0 2px #fff}
 .ps-name{font-size:22pt;font-weight:700;line-height:1.1}
 .ps-sub{font-size:11.5pt;color:#465063;margin-top:2px}
 .ps-cols{display:flex;gap:14px;align-items:flex-start}
-.ps-map{flex:0 0 3.6in;border:1px solid #c9d0da;border-radius:6px;overflow:hidden;line-height:0}
+.ps-map{flex:0 0 3.9in;border:1px solid #c9d0da;border-radius:6px;overflow:hidden;line-height:0}
 .ps-side{flex:1;min-width:0}
 .ps-sec{margin:0 0 8px;break-inside:avoid}
 .ps-sec h3,.ps-notes h3{font-size:9.5pt;letter-spacing:.06em;text-transform:uppercase;color:#465063;margin:0 0 3px}
@@ -1914,44 +1914,115 @@ function drawTally() {
 
 
 /* ---------- Printable one-pager (letter size) ---------- */
-// Draws the district outline, its neighbors and its main cities as an SVG, from the boundaries already loaded.
+// Print map: the district in context. Coastline and ocean, every surrounding district outlined and numbered,
+// main cities in and around it, a scale bar, and a small California locator map. Built from the boundaries already loaded.
 function districtMapSvg(d, W, H) {
   const me = state.districts.find(x => x.d === d); if (!me) return "";
+  const m = byDistrict.get(d), fill = m ? COLORS[m.party] : "#888";
+  // Frame: the district's mainland, with generous room around it so neighbors and the coast show.
   const frame = me.polys.filter(p => !isIsland(p)); const fp = frame.length ? frame : me.polys;
   let w = 180, s = 90, e = -180, n = -90;
   fp.forEach(p => p[0].forEach(([x, y]) => { if (x < w) w = x; if (x > e) e = x; if (y < s) s = y; if (y > n) n = y; }));
-  const padX = (e - w) * 0.12 + 0.01, padY = (n - s) * 0.12 + 0.01; w -= padX; e += padX; s -= padY; n += padY;
-  const k = Math.cos(((s + n) / 2) * Math.PI / 180);
-  let sx = W / ((e - w) * k), sy = H / (n - s); const sc = Math.min(sx, sy);
-  const ox = (W - (e - w) * k * sc) / 2, oy = (H - (n - s) * sc) / 2;
-  const P = ([x, y]) => (ox + (x - w) * k * sc).toFixed(1) + "," + (oy + (n - y) * sc).toFixed(1);
-  const path = polys => polys.map(p => p.map(r => "M" + r.map(P).join("L") + "Z").join("")).join("");
-  const near = state.districts.filter(x => x.d !== d && !(x.bbox[0] > e || x.bbox[2] < w || x.bbox[1] > n || x.bbox[3] < s));
-  const m = byDistrict.get(d), fill = m ? COLORS[m.party] : "#888";
-  let out = '<svg viewBox="0 0 ' + W + " " + H + '" width="100%" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Map of District ' + d + '">' +
-    '<rect width="' + W + '" height="' + H + '" fill="#eef3f8"/><g>';
-  near.forEach(x => { out += '<path d="' + path(x.polys) + '" fill="#e2e6ec" stroke="#9aa3b0" stroke-width="0.8"/>'; });
-  out += '<path d="' + path(me.polys) + '" fill="' + fill + '" fill-opacity="0.22" stroke="#111a27" stroke-width="2.2" stroke-linejoin="round"/></g>';
-  // neighbor numbers, at their label spot when it is inside the frame
-  districtLabels.forEach(l => {
-    if (l.d === d) return;
-    const sp = l.spots.find(p => p.lng > w && p.lng < e && p.lat > s && p.lat < n); if (!sp) return;
-    const [x, y] = P([sp.lng, sp.lat]).split(",");
-    out += '<text x="' + x + '" y="' + y + '" font-size="10" fill="#6b7483" text-anchor="middle" font-weight="700">' + l.d + "</text>";
-  });
-  // main cities: the biggest ones whose label point is inside this district
-  const names = new Set((state.citiesByD.get(d) || []).map(c => c.name));
-  const placed = [];
-  cityLabels.filter(c => names.has(c.name) && me.polys.some(p => inPolygon(c.latlng.lng, c.latlng.lat, p)))
-    .slice(0, 10).forEach(c => {
-      const [x, y] = P([c.latlng.lng, c.latlng.lat]).split(",").map(Number);
-      const tw = c.name.length * 5.6 + 8;
-      if (placed.some(b => Math.abs(b.x - x) < (b.w + tw) / 2 && Math.abs(b.y - y) < 13)) return;
-      placed.push({ x, y, w: tw });
-      out += '<circle cx="' + x + '" cy="' + y + '" r="2.6" fill="#111a27"/>' +
-        '<text x="' + (x + 5) + '" y="' + (y + 3.5) + '" font-size="10.5" fill="#111a27" paint-order="stroke" stroke="#fff" stroke-width="3" stroke-linejoin="round">' + escapeHtml(c.name) + "</text>";
-    });
-  return out + "</svg>";
+  const midLat = (s + n) / 2, k = Math.cos(midLat * Math.PI / 180);
+  let spanX = Math.max((e - w) * k, 0.08), spanY = Math.max(n - s, 0.08);
+  spanX *= 2.7; spanY *= 2.7;                                   // district fills about a third of the frame, leaving room for context
+  if (spanX / spanY < W / H) spanX = spanY * W / H; else spanY = spanX * H / W;
+  const cx = (w + e) / 2, cy = (s + n) / 2;
+  w = cx - spanX / k / 2; e = cx + spanX / k / 2; s = cy - spanY / 2; n = cy + spanY / 2;
+  const sc = W / spanX;
+  const X = x => (x - w) * k * sc, Y = y => (n - y) * sc;
+  const inFrame = bb => !(bb[0] > e || bb[2] < w || bb[1] > n || bb[3] < s);
+  // Path builder that skips points closer than half a point to the last one (keeps files small, looks identical).
+  const ring = r => { let out = "", lx = null, ly = null;
+    r.forEach(([x, y], i) => { const px = X(x), py = Y(y);
+      if (i && Math.abs(px - lx) < 0.5 && Math.abs(py - ly) < 0.5) return;
+      out += (out ? "L" : "M") + px.toFixed(1) + "," + py.toFixed(1); lx = px; ly = py; });
+    return out + "Z"; };
+  const path = polys => polys.map(p => p.map(ring).join("")).join("");
+
+  let svg = '<svg viewBox="0 0 ' + W + " " + H + '" width="100%" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Map of Assembly District ' + d + ' and surrounding districts">' +
+    '<defs><clipPath id="psclip"><rect width="' + W + '" height="' + H + '"/></clipPath></defs><g clip-path="url(#psclip)">' +
+    '<rect width="' + W + '" height="' + H + '" fill="#d7e6f3"/>';                       // ocean
+  landRings.filter(l => inFrame(l.bbox)).forEach(l => {
+    svg += '<path d="' + ring(l.r) + '" fill="#f6f4ef" stroke="#7f9bb8" stroke-width="0.9"/>'; });
+  if (!landRings.length) svg += '<rect width="' + W + '" height="' + H + '" fill="#f6f4ef"/>';
+  const around = state.districts.filter(x => x.d !== d && inFrame(x.bbox));
+  around.forEach(x => { svg += '<path d="' + path(x.polys) + '" fill="#ffffff" fill-opacity="0.55" stroke="#7d8796" stroke-width="1.1" stroke-linejoin="round"/>'; });
+  svg += '<path d="' + path(me.polys) + '" fill="' + fill + '" fill-opacity="0.26" stroke="#111a27" stroke-width="2.6" stroke-linejoin="round"/>';
+
+  // Labels: placed most important first, skipped if they would overlap anything already placed.
+  const boxes = [];
+  const free = (x, y, bw, bh) => x - bw / 2 > 2 && x + bw / 2 < W - 2 && y - bh / 2 > 2 && y + bh / 2 < H - 2 &&
+    !boxes.some(b => Math.abs(b.x - x) < (b.w + bw) / 2 + 2 && Math.abs(b.y - y) < (b.h + bh) / 2 + 1);
+  const keep = (x, y, bw, bh) => boxes.push({ x, y, w: bw, h: bh });
+  const halo = 'paint-order="stroke" stroke="#ffffff" stroke-width="3" stroke-linejoin="round"';
+  // Reserve the locator inset and scale bar corners.
+  keep(W - 46, 52, 92, 104); keep(56, H - 12, 112, 24);
+  // District numbers: this one big, neighbors smaller.
+  const numAt = (dd, size, color) => {
+    const l = districtLabels.find(x => x.d === dd); if (!l) return;
+    // Its usual label spots first; if none is in view, the middle of whatever part of it is in view.
+    const cands = l.spots.filter(sp => !(sp.lng < w || sp.lng > e || sp.lat < s || sp.lat > n)).slice();
+    const x0 = state.districts.find(x => x.d === dd);
+    if (x0) {
+      const bw0 = Math.max(x0.bbox[0], w), be0 = Math.min(x0.bbox[2], e), bs0 = Math.max(x0.bbox[1], s), bn0 = Math.min(x0.bbox[3], n);
+      for (let gy = 1; gy < 6; gy++) for (let gx = 1; gx < 6; gx++) {
+        const lng = bw0 + (be0 - bw0) * gx / 6, lat = bs0 + (bn0 - bs0) * gy / 6;
+        if (x0.polys.some(p => inPolygon(lng, lat, p))) cands.push({ lng, lat, c: Math.abs(gx - 3) + Math.abs(gy - 3) });
+      }
+      cands.sort((a, b) => (a.c || 0) - (b.c || 0));
+    }
+    for (const sp of cands) {
+      const x = X(sp.lng), y = Y(sp.lat), bw = String(dd).length * size * 0.62 + 4, bh = size + 2;
+      if (!free(x, y, bw, bh)) continue;
+      keep(x, y, bw, bh);
+      svg += '<text x="' + x.toFixed(1) + '" y="' + (y + size * 0.36).toFixed(1) + '" font-size="' + size + '" font-weight="700" fill="' + color + '" text-anchor="middle" ' + halo + ">" + dd + "</text>";
+      return;
+    }
+  };
+  numAt(d, 20, "#111a27");
+  // Cities: this district's biggest first (dark), then major cities around it (gray) for orientation.
+  const mine = new Set((state.citiesByD.get(d) || []).map(c => c.name));
+  const cityDot = (c, dark) => {
+    const x = X(c.latlng.lng), y = Y(c.latlng.lat); if (x < 4 || x > W - 4 || y < 4 || y > H - 4) return;
+    const size = dark ? 10.5 : 9.5, tw = c.name.length * size * 0.55 + 6;
+    // Try the label to the right of the dot, then left, then above, then below.
+    const opts = [[x + 4 + tw / 2, y, "start", x + 4.5, y + size * 0.35], [x - 4 - tw / 2, y, "end", x - 4.5, y + size * 0.35],
+                  [x, y - size, "middle", x, y - size * 0.65], [x, y + size, "middle", x, y + size * 1.35]];
+    const o = opts.find(([lx, ly]) => free(lx, ly, tw + 6, size + 3)); if (!o) return;
+    keep(o[0], o[1], tw + 6, size + 3); keep(x, y, 6, 6);
+    svg += '<circle cx="' + x.toFixed(1) + '" cy="' + y.toFixed(1) + '" r="' + (dark ? 2.6 : 2.1) + '" fill="' + (dark ? "#111a27" : "#5b6472") + '"/>' +
+      '<text x="' + o[3].toFixed(1) + '" y="' + o[4].toFixed(1) + '" text-anchor="' + o[2] + '" font-size="' + size + '" fill="' + (dark ? "#111a27" : "#5b6472") + '"' + (dark ? ' font-weight="700"' : "") + " " + halo + ">" + escapeHtml(c.name) + "</text>";
+  };
+  cityLabels.filter(c => mine.has(c.name) && me.polys.some(p => inPolygon(c.latlng.lng, c.latlng.lat, p))).slice(0, 10).forEach(c => cityDot(c, true));
+  around.forEach(x => numAt(x.d, 12, "#4b5563"));
+  cityLabels.filter(c => !mine.has(c.name) && (c.area || 0) > 25).slice(0, 14).forEach(c => cityDot(c, false));
+  svg += "</g>";
+
+  // Scale bar (miles), bottom left.
+  const miPerPt = (spanX * 69.17) / W, target = W * 0.22 * miPerPt;
+  const nice = [0.5, 1, 2, 5, 10, 20, 25, 50, 100].reduce((a, v) => v <= target ? v : a, 0.5);
+  const bar = nice / miPerPt;
+  svg += '<g transform="translate(10,' + (H - 12) + ')"><rect x="-4" y="-13" width="' + (bar + 46) + '" height="20" rx="3" fill="#ffffff" fill-opacity="0.85"/>' +
+    '<rect width="' + bar.toFixed(1) + '" height="4" fill="#111a27"/><rect width="' + (bar / 2).toFixed(1) + '" height="4" fill="#ffffff" stroke="#111a27" stroke-width="0.8"/>' +
+    '<text x="' + (bar + 5).toFixed(1) + '" y="5" font-size="9" fill="#111a27">' + nice + " mi</text></g>";
+  // North arrow.
+  svg += '<g transform="translate(' + (W - 106) + ',16)"><path d="M0,-9 L5,5 L0,2 L-5,5 Z" fill="#111a27"/><text x="0" y="16" font-size="8.5" font-weight="700" text-anchor="middle" fill="#111a27">N</text></g>';
+  // Locator: all of California, this district filled, the map frame boxed.
+  const IW = 84, IH = 96, Lw = -124.6, Le = -114.0, Ls = 32.4, Ln = 42.1, Lk = Math.cos(37.2 * Math.PI / 180);
+  const Lsc = Math.min(IW / ((Le - Lw) * Lk), IH / (Ln - Ls));
+  const LX = x => (x - Lw) * Lk * Lsc, LY = y => (Ln - y) * Lsc;
+  const lring = r => { let out = "", lx = null, ly = null;
+    r.forEach(([x, y], i) => { const px = LX(x), py = LY(y);
+      if (i && Math.abs(px - lx) < 0.7 && Math.abs(py - ly) < 0.7) return;
+      out += (out ? "L" : "M") + px.toFixed(1) + "," + py.toFixed(1); lx = px; ly = py; });
+    return out + "Z"; };
+  let inset = '<g transform="translate(' + (W - IW - 6) + ',6)"><rect x="-3" y="-3" width="' + (IW + 6) + '" height="' + (IH + 6) + '" rx="4" fill="#ffffff" fill-opacity="0.92" stroke="#9aa3b0" stroke-width="0.8"/>';
+  state.districts.forEach(x => { inset += '<path d="' + x.polys.map(p => lring(p[0])).join("") + '" fill="' + (x.d === d ? fill : "#e3e7ed") + '" stroke="' + (x.d === d ? "#111a27" : "#b4bcc8") + '" stroke-width="' + (x.d === d ? 0.9 : 0.35) + '"/>'; });
+  const fx = Math.max(0, LX(w)), fy = Math.max(0, LY(n)), fw = Math.max(3, LX(e) - LX(w)), fh = Math.max(3, LY(s) - LY(n));
+  inset += '<rect x="' + fx.toFixed(1) + '" y="' + fy.toFixed(1) + '" width="' + fw.toFixed(1) + '" height="' + fh.toFixed(1) + '" fill="none" stroke="#dd2218" stroke-width="1.2"/></g>';
+  svg += inset;
+  return svg + "</svg>";
 }
 
 function printSheet(d, work) {
@@ -1975,7 +2046,7 @@ function printSheet(d, work) {
           '<div class="ps-sub">Assembly District ' + d + " · " + PARTY[m.party] + (m.isNew ? " · New member, takes office Dec 7, 2026" : "") + "</div></div>" +
       "</header>" +
       '<div class="ps-cols">' +
-        '<div class="ps-map">' + districtMapSvg(d, 340, 260) + "</div>" +
+        '<div class="ps-map">' + districtMapSvg(d, 360, 280) + "</div>" +
         '<div class="ps-side">' +
           sec("Counties", escapeHtml(m.counties || "")) +
           sec("Cities", cities ? '<p class="ps-small">' + cities + "</p>" : "") +
