@@ -379,10 +379,13 @@ button.org[aria-pressed=true] .orgmark{box-shadow:0 0 0 2px #fff}
   </div>
 </div>
 <script>
-// Intro: shown when the site is opened as an installed app (or with ?splash in the address). About one second; tap to skip.
+// Intro: about one second, tap to skip. Plays when the app or website opens; in a browser tab it plays
+// once per visit (not again on every refresh). Add ?splash to the address to see it again.
 (function () {
   var standalone = (window.matchMedia && matchMedia("(display-mode: standalone)").matches) || navigator.standalone === true;
-  if (!standalone && !/[?&]splash\b/.test(location.search)) return;
+  var force = /[?&]splash\b/.test(location.search), seen = false;
+  try { seen = sessionStorage.getItem("introSeen") === "1"; sessionStorage.setItem("introSeen", "1"); } catch (e) {}
+  if (!standalone && !force && seen) return;
   var el = document.getElementById("splash"); el.hidden = false;
   var reduce = window.matchMedia && matchMedia("(prefers-reduced-motion: reduce)").matches;
   if (reduce) el.classList.add("still");
