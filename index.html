@@ -316,9 +316,64 @@ button.org[aria-pressed=true] .orgmark{box-shadow:0 0 0 2px #fff}
 .ps-lines{flex:1 1 0;min-height:0;overflow:hidden}
 .ps-lines div{height:0.32in;border-bottom:1px solid #b9c1cc}
 .ps-foot{font-size:8.5pt;color:#6b7483;border-top:1px solid #c9d0da;padding-top:5px;margin-top:6px}
+
+/* Launch intro (installed app) */
+#splash{position:fixed;inset:0;z-index:5000;display:flex;align-items:center;justify-content:center;
+  background:radial-gradient(120% 90% at 50% 40%,#17233a 0%,#0b1220 55%,#060a12 100%);transition:opacity .25s ease}
+#splash[hidden]{display:none}
+#splash.out{opacity:0;pointer-events:none}
+.sp-stage{display:flex;flex-direction:column;align-items:center;gap:18px}
+.sp-ca{width:min(40vw,230px);height:auto;overflow:visible;animation:sp-pop .9s cubic-bezier(.2,.9,.25,1.15) both}
+.sp-line{stroke-dasharray:1;stroke-dashoffset:1;animation:sp-draw .55s cubic-bezier(.6,0,.2,1) .05s forwards}
+.sp-fill{opacity:0;animation:sp-fill .35s ease-out .5s forwards}
+.sp-sheen{opacity:0;animation:sp-sheen .5s ease-in-out .62s forwards}
+.sp-word{font-weight:700;font-size:13px;letter-spacing:.32em;text-transform:uppercase;color:#c9d3e3;opacity:0;
+  animation:sp-word .4s ease-out .55s forwards}
+@keyframes sp-pop{0%{transform:scale(.82);opacity:0}35%{opacity:1}100%{transform:scale(1)}}
+@keyframes sp-draw{to{stroke-dashoffset:0}}
+@keyframes sp-fill{0%{opacity:0}60%{opacity:1;filter:brightness(1.5)}100%{opacity:.92;filter:brightness(1)}}
+@keyframes sp-sheen{0%{opacity:1;transform:skewX(-18deg) translateX(0)}100%{opacity:1;transform:skewX(-18deg) translateX(420px)}}
+@keyframes sp-word{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
+#splash.still *{animation:none !important}
+#splash.still .sp-line{stroke-dashoffset:0}
+#splash.still .sp-fill,#splash.still .sp-word{opacity:1}
 </style>
 </head>
 <body>
+<div id="splash" hidden aria-hidden="true">
+  <div class="sp-stage">
+    <svg class="sp-ca" viewBox="-6 -6 263 312" xmlns="http://www.w3.org/2000/svg">
+      <defs>
+        <linearGradient id="spFill" x1="0" y1="0" x2="1" y2="1">
+          <stop offset="0" stop-color="#5b8dff"/><stop offset="1" stop-color="#1d3f9e"/>
+        </linearGradient>
+        <linearGradient id="spSheen" x1="0" y1="0" x2="1" y2="0">
+          <stop offset="0" stop-color="#fff" stop-opacity="0"/><stop offset="0.5" stop-color="#fff" stop-opacity=".85"/><stop offset="1" stop-color="#fff" stop-opacity="0"/>
+        </linearGradient>
+        <clipPath id="spClip"><path d="M7.0 6.1 L7.2 13.6 L9.7 27.3 L8.2 42.4 L2.2 53.3 L10.9 66.7 L16.9 78.8 L16.4 87.9 L19.3 98.5 L31.4 110.6 L36.2 118.2 L36.9 127.3 L47.8 133.0 L48.3 142.4 L50.7 152.1 L60.3 158.8 L65.2 163.6 L61.6 170.3 L62.8 178.8 L74.8 193.9 L84.5 204.5 L87.6 212.1 L92.9 221.2 L93.7 231.2 L97.3 234.8 L115.9 236.4 L126.7 240.9 L137.6 247.9 L144.8 248.5 L147.2 254.5 L152.1 256.1 L156.9 259.1 L161.7 262.1 L171.4 272.7 L175.0 283.3 L178.1 293.0 L236.1 287.3 L241.4 278.8 L236.5 266.7 L240.6 250.6 L243.1 239.4 L238.2 222.1 L238.2 218.2 L108.6 97.0 L108.6 6.1 Z"/></clipPath>
+        <filter id="spGlow" x="-30%" y="-30%" width="160%" height="160%"><feGaussianBlur stdDeviation="5" result="b"/><feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge></filter>
+      </defs>
+      <path class="sp-fill" d="M7.0 6.1 L7.2 13.6 L9.7 27.3 L8.2 42.4 L2.2 53.3 L10.9 66.7 L16.9 78.8 L16.4 87.9 L19.3 98.5 L31.4 110.6 L36.2 118.2 L36.9 127.3 L47.8 133.0 L48.3 142.4 L50.7 152.1 L60.3 158.8 L65.2 163.6 L61.6 170.3 L62.8 178.8 L74.8 193.9 L84.5 204.5 L87.6 212.1 L92.9 221.2 L93.7 231.2 L97.3 234.8 L115.9 236.4 L126.7 240.9 L137.6 247.9 L144.8 248.5 L147.2 254.5 L152.1 256.1 L156.9 259.1 L161.7 262.1 L171.4 272.7 L175.0 283.3 L178.1 293.0 L236.1 287.3 L241.4 278.8 L236.5 266.7 L240.6 250.6 L243.1 239.4 L238.2 222.1 L238.2 218.2 L108.6 97.0 L108.6 6.1 Z" fill="url(#spFill)"/>
+      <g clip-path="url(#spClip)"><rect class="sp-sheen" x="-120" y="-10" width="90" height="330" fill="url(#spSheen)" transform="skewX(-18)"/></g>
+      <path class="sp-line" d="M7.0 6.1 L7.2 13.6 L9.7 27.3 L8.2 42.4 L2.2 53.3 L10.9 66.7 L16.9 78.8 L16.4 87.9 L19.3 98.5 L31.4 110.6 L36.2 118.2 L36.9 127.3 L47.8 133.0 L48.3 142.4 L50.7 152.1 L60.3 158.8 L65.2 163.6 L61.6 170.3 L62.8 178.8 L74.8 193.9 L84.5 204.5 L87.6 212.1 L92.9 221.2 L93.7 231.2 L97.3 234.8 L115.9 236.4 L126.7 240.9 L137.6 247.9 L144.8 248.5 L147.2 254.5 L152.1 256.1 L156.9 259.1 L161.7 262.1 L171.4 272.7 L175.0 283.3 L178.1 293.0 L236.1 287.3 L241.4 278.8 L236.5 266.7 L240.6 250.6 L243.1 239.4 L238.2 222.1 L238.2 218.2 L108.6 97.0 L108.6 6.1 Z" pathLength="1" fill="none" stroke="#fff" stroke-width="3" stroke-linejoin="round" filter="url(#spGlow)"/>
+    </svg>
+    <div class="sp-word">California Assembly</div>
+  </div>
+</div>
+<script>
+// Intro: shown when the site is opened as an installed app (or with ?splash in the address). About one second; tap to skip.
+(function () {
+  var standalone = (window.matchMedia && matchMedia("(display-mode: standalone)").matches) || navigator.standalone === true;
+  if (!standalone && !/[?&]splash\b/.test(location.search)) return;
+  var el = document.getElementById("splash"); el.hidden = false;
+  var reduce = window.matchMedia && matchMedia("(prefers-reduced-motion: reduce)").matches;
+  if (reduce) el.classList.add("still");
+  function done() { if (!el.parentNode) return; el.classList.add("out"); setTimeout(function () { el.remove(); }, 260); }
+  setTimeout(done, reduce ? 600 : 1150);
+  el.addEventListener("click", done);
+})();
+</script>
+
 <header class="top">
   <div class="brand">
     <h1>California State Assembly</h1>
