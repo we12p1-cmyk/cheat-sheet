@@ -20,7 +20,8 @@
     "To add information, add a new field to members here, then add a row for it in CARD_ROWS in index.html.",
     "dd: the member's own profile on CalMatters Digital Democracy (linked from the card's Learn more button). New members have none until their profile exists.",
     "cl: the member's own page on Capitol Lens (voting record), also linked from Learn more. New members have none until their page exists.",
-    "education: schools with the degree and field when the member's own bio states them (BA, BS, JD, MPA...); a school alone means the degree isn't stated."
+    "education: schools with the degree and field when the member's own bio states them (BA, BS, JD, MPA...); a school alone means the degree isn't stated.",
+    "extraSource: another official government page used for some facts (e.g. a city council bio or county voter guide); those facts are labeled in the text."
   ],
   "_progress": [
     "Dec 1, 2026: 59 of 60 returning members have an official bio; district 48 (Rubio) still needs one.",
@@ -269,10 +270,12 @@
       "suite": "8210",
       "official": "https://a04.asmdc.org/",
       "bio": [
-        "Elected in 2016",
-        "Grew up in western Yolo County and returned to her hometown of Winters, serving as planning commissioner, councilmember and the city's first female mayor"
+        "Ran a consulting firm specializing in public outreach with government agencies",
+        "Winters planning commissioner, then city council; first female mayor of Winters",
+        "Elected to the Assembly in 2016",
+        "Co-owns an 80-acre walnut orchard with her brothers"
       ],
-      "source": "https://a04.asmdc.org/biography",
+      "source": "https://aguiar-curry.asmdc.org/biography",
       "background": [
         "Former mayor",
         "Former city councilmember"
@@ -288,7 +291,10 @@
         "native"
       ],
       "dd": "https://calmatters.digitaldemocracy.org/legislators/cecilia-aguiar-curry-p-42246",
-      "cl": "https://capitollens.org/california/legislators/cecilia-aguiar-curry/"
+      "cl": "https://capitollens.org/california/legislators/cecilia-aguiar-curry/",
+      "education": [
+        "San Jose State, degree in business administration"
+      ]
     },
     {
       "d": 5,
@@ -344,9 +350,10 @@
       "suite": "5230",
       "official": "https://a06.asmdc.org/",
       "bio": [
-        "Former Deputy Attorney General whose legal theory dismantled the nation's largest online sex trafficking operation; received a career achievement award from the National Center for Missing & Exploited Children",
+        "Former Deputy Attorney General; led the prosecution of Backpage.com's operators on sex trafficking-related charges",
+        "Career achievement award from the National Center for Missing & Exploited Children",
         "Former Chief Legal Counsel for Planned Parenthood",
-        "Pro bono lawyer at the border, helping reunite separated mothers and children"
+        "Pro bono lawyer along the border, reuniting separated families"
       ],
       "source": "https://krell.asmdc.org/biography",
       "background": [
@@ -369,7 +376,10 @@
         "native"
       ],
       "dd": "https://calmatters.digitaldemocracy.org/legislators/maggy-krell-p-12421",
-      "cl": "https://capitollens.org/california/legislators/maggy-krell/"
+      "cl": "https://capitollens.org/california/legislators/maggy-krell/",
+      "education": [
+        "UC Davis School of Law (State Bar of California record)"
+      ]
     },
     {
       "d": 7,
@@ -441,9 +451,10 @@
       "suite": "5710",
       "official": "https://ad09.asmrc.org/",
       "bio": [
-        "Raised on a farm; lifelong farmer and owner of Golden Valley Equipment, which sells used agricultural equipment",
-        "Director for International Sales at Exact Corporation, a family-owned maker of nut harvesting and firefighting equipment",
-        "Volunteer firefighter for 15+ years, rising to Battalion Chief; trained as a paramedic and worked three summers for CAL FIRE"
+        "Lifelong farmer; Director of International Sales at Exact Corporation, a family business making nut harvesting and firefighting equipment",
+        "Owns Golden Valley Equipment, which sells used farm equipment",
+        "Volunteer firefighter for over 15 years, rising to Battalion Chief; paramedic training; three summers with CAL FIRE",
+        "Regional director for Sons of the Flag, which supports burn survivors"
       ],
       "source": "https://ad09.asmrc.org/biography/",
       "background": [
@@ -581,7 +592,9 @@
       "suite": "6340",
       "official": "https://a13.asmdc.org/",
       "bio": [
-        "Serving her second term representing Stockton, Tracy and Mountain House, after more than two decades of public service"
+        "Born and raised in San Francisco; has lived in Tracy since 2002",
+        "Tracy City Council, elected 2016 (City of Tracy biography)",
+        "More than two decades in public service and nonprofit leadership"
       ],
       "source": "https://ransom.asmdc.org/biography",
       "endorsedBy": [
@@ -595,7 +608,12 @@
         "problemsolvers"
       ],
       "dd": "https://calmatters.digitaldemocracy.org/legislators/rhodesia-ransom-p-116670",
-      "cl": "https://capitollens.org/california/legislators/rhodesia-ransom/"
+      "cl": "https://capitollens.org/california/legislators/rhodesia-ransom/",
+      "education": [
+        "San Francisco State, BA in Political Science",
+        "Golden Gate University, MPA"
+      ],
+      "extraSource": "https://www.ci.tracy.ca.us/?navid=7317"
     },
     {
       "d": 14,
@@ -609,8 +627,9 @@
       "suite": "8140",
       "official": "https://a14.asmdc.org/",
       "bio": [
-        "A lifelong organizer who worked for President Barack Obama for six years",
-        "Lives in Oakland"
+        "Worked for President Barack Obama for six years, including in the White House",
+        "Longtime community organizer",
+        "Grew up in a mobile home in rural California (county voter guide statement)"
       ],
       "source": "https://wicks.asmdc.org/biography",
       "background": [
@@ -625,7 +644,11 @@
         "progressive"
       ],
       "dd": "https://calmatters.digitaldemocracy.org/legislators/buffy-wicks-p-99255",
-      "cl": "https://capitollens.org/california/legislators/buffy-wicks/"
+      "cl": "https://capitollens.org/california/legislators/buffy-wicks/",
+      "education": [
+        "Attended community college (county voter guide statement)"
+      ],
+      "extraSource": "https://www.contracostavote.gov/720_en/"
     },
     {
       "d": 15,
@@ -639,9 +662,10 @@
       "suite": "6140",
       "official": "https://a15.asmdc.org/",
       "bio": [
-        "Background in affordable housing, economic development and educational equity",
-        "Granddaughter of Mexican immigrants who came through the Bracero Program; raised by a single mother",
-        "First Latina elected to the Martinez City Council (2012); later served on the Contra Costa County Board of Education"
+        "Martinez City Council, elected 2012, the first Latina to hold the seat",
+        "Contra Costa County Board of Education",
+        "Appointed to the California Housing Finance Agency board by Governors Brown and Newsom",
+        "Granddaughter of Bracero Program immigrants; third-generation Contra Costa County resident"
       ],
       "source": "https://avilafarias.asmdc.org/biography",
       "background": [
@@ -658,7 +682,10 @@
         "problemsolvers"
       ],
       "dd": "https://calmatters.digitaldemocracy.org/legislators/anamarie-avila-farias-p-109394",
-      "cl": "https://capitollens.org/california/legislators/anamarie-avila-farias/"
+      "cl": "https://capitollens.org/california/legislators/anamarie-avila-farias/",
+      "education": [
+        "University of San Francisco, bachelor's and master's degrees"
+      ]
     },
     {
       "d": 16,
@@ -802,7 +829,10 @@
       "suite": "5220",
       "official": "https://a19.asmdc.org/",
       "bio": [
-        "Former prosecutor in the Contra Costa County District Attorney's Office and San Francisco County Supervisor; founded the San Francisco chapter of Moms Demand Action"
+        "Former prosecutor with the Contra Costa County District Attorney's Office",
+        "San Francisco Supervisor (reelected 2022)",
+        "Founded the San Francisco chapter of Moms Demand Action; authored Proposition D on victim advocacy services",
+        "Grew up in Merced"
       ],
       "source": "https://stefani.asmdc.org/biography",
       "background": [
@@ -819,7 +849,10 @@
         "progressive"
       ],
       "dd": "https://calmatters.digitaldemocracy.org/legislators/catherine-stefani-p-116671",
-      "cl": "https://capitollens.org/california/legislators/catherine-stefani/"
+      "cl": "https://capitollens.org/california/legislators/catherine-stefani/",
+      "education": [
+        "McGeorge School of Law, law degree"
+      ]
     },
     {
       "d": 20,
@@ -833,7 +866,7 @@
       "official": "https://a20.asmdc.org/",
       "bio": [
         "Career in the labor movement; first Latina leader of the Alameda County Labor Council",
-        "Grew up in Oakland"
+        "Grew up in Oakland; lives in San Leandro"
       ],
       "source": "https://ortega.asmdc.org/biography",
       "background": [
@@ -849,7 +882,10 @@
         "progressive"
       ],
       "dd": "https://calmatters.digitaldemocracy.org/legislators/liz-ortega-p-99619",
-      "cl": "https://capitollens.org/california/legislators/liz-ortega/"
+      "cl": "https://capitollens.org/california/legislators/liz-ortega/",
+      "education": [
+        "University of Phoenix, bachelor's in Criminal Justice"
+      ]
     },
     {
       "d": 21,
@@ -863,8 +899,11 @@
       "suite": "4220",
       "official": "https://a21.asmdc.org/",
       "bio": [
-        "Elected in 2022, reelected 2024",
-        "Former San Mateo mayor and councilmember; San Mateo County native raised in Daly City and Millbrae"
+        "Attorney; ran her own practice representing small businesses",
+        "Former Mayor and City Councilmember of San Mateo",
+        "Elected to the Assembly in 2022, reelected 2024",
+        "Executive director of John's Closet, a Daly City nonprofit providing new clothing to children",
+        "Raised in Daly City and Millbrae"
       ],
       "source": "https://papan.asmdc.org/biography",
       "background": [
@@ -878,7 +917,11 @@
         "women"
       ],
       "dd": "https://calmatters.digitaldemocracy.org/legislators/diane-papan-p-99626",
-      "cl": "https://capitollens.org/california/legislators/diane-papan/"
+      "cl": "https://capitollens.org/california/legislators/diane-papan/",
+      "education": [
+        "UCLA, BA in political science (1985)",
+        "UC Hastings College of Law, JD (1988)"
+      ]
     },
     {
       "d": 22,
@@ -891,7 +934,7 @@
       "suite": "4640",
       "official": "https://ad22.asmrc.org/",
       "bio": [
-        "Peace officer for nearly three decades in Stanislaus County"
+        "Began a law enforcement career at 21; nearly three decades as a peace officer across Stanislaus County"
       ],
       "source": "https://ad22.asmrc.org/biography/",
       "background": [
@@ -1185,8 +1228,11 @@
       "suite": "4120",
       "official": "https://a30.asmdc.org/",
       "bio": [
-        "Elected in 2022, reelected 2024",
-        "Special education teacher for over 20 years"
+        "Special education teacher in public schools for over 20 years; held teachers union leadership roles at the school site and executive board levels",
+        "Teaching credentials in elementary education, secondary art, secondary Spanish and special education; fluent in Spanish",
+        "Morro Bay City Council, 2018–2022; earlier served on the city's Citizen Finance Advisory Committee",
+        "Elected to the Assembly in 2022, reelected 2024",
+        "Co-founded the Women's March in San Luis Obispo"
       ],
       "source": "https://addis.asmdc.org/full-biography",
       "background": [
@@ -1204,7 +1250,12 @@
         "centralcoast"
       ],
       "dd": "https://calmatters.digitaldemocracy.org/legislators/dawn-addis-p-99641",
-      "cl": "https://capitollens.org/california/legislators/dawn-addis/"
+      "cl": "https://capitollens.org/california/legislators/dawn-addis/",
+      "education": [
+        "BA in Art Education and Spanish (school not named)",
+        "San Francisco State, MA in special education",
+        "Honorary doctorate, A.T. Still University"
+      ]
     },
     {
       "d": 31,
@@ -1299,8 +1350,11 @@
       "suite": "6230",
       "official": "https://a37.asmdc.org/",
       "bio": [
-        "Elected in 2022",
-        "Served Santa Barbara for 30+ years as planning commissioner, city councilmember, Coastal Commissioner and county supervisor"
+        "Legislative assistant to former Assemblymember Jack O'Connell",
+        "Managed the Traffic Solutions program and served as deputy executive director at the Santa Barbara County Association of Governments",
+        "Owned and ran Transitions Preschool for more than 20 years",
+        "Planning commissioner, city councilmember, California Coastal Commissioner and Santa Barbara County Supervisor",
+        "Elected to the Assembly in 2022; grew up in Santa Barbara"
       ],
       "source": "https://hart.asmdc.org/biography",
       "background": [
@@ -1315,7 +1369,11 @@
         "centralcoast"
       ],
       "dd": "https://calmatters.digitaldemocracy.org/legislators/gregg-hart-p-99630",
-      "cl": "https://capitollens.org/california/legislators/gregg-hart/"
+      "cl": "https://capitollens.org/california/legislators/gregg-hart/",
+      "education": [
+        "Santa Barbara City College",
+        "UC Santa Barbara"
+      ]
     },
     {
       "d": 38,
@@ -1329,8 +1387,10 @@
       "suite": "4710",
       "official": "https://a38.asmdc.org/",
       "bio": [
-        "Elected in 2020",
-        "Ventura City Councilmember 1993–1997, where he co-authored the SOAR open-space initiatives"
+        "High school economics and American history teacher for over 20 years",
+        "Ventura City Council, 1993–1997; co-authored the SOAR open-space initiatives",
+        "Ventura County Supervisor, 2000–2020",
+        "Elected to the Assembly in 2020"
       ],
       "source": "https://bennett.asmdc.org/biography",
       "background": [
@@ -1347,7 +1407,10 @@
         "centralcoast"
       ],
       "dd": "https://calmatters.digitaldemocracy.org/legislators/steve-bennett-p-99620",
-      "cl": "https://capitollens.org/california/legislators/steve-bennett/"
+      "cl": "https://capitollens.org/california/legislators/steve-bennett/",
+      "education": [
+        "Brown University, honors degree in Economics"
+      ]
     },
     {
       "d": 39,
@@ -1405,9 +1468,9 @@
       "suite": "4140",
       "official": "https://a40.asmdc.org/",
       "bio": [
-        "Elected in 2022, reelected 2024",
-        "Former nurse advocate and small business owner who worked in the labor movement for 20+ years",
-        "Describes herself as the daughter of a veteran"
+        "Nurse advocate and small business owner; more than 20 years in the labor movement",
+        "Co-founded an organization that helped house veterans experiencing homelessness in the northwest San Fernando Valley",
+        "Elected to the Assembly in 2022, reelected 2024; lives in Chatsworth"
       ],
       "source": "https://schiavo.asmdc.org/biography",
       "background": [
@@ -1539,8 +1602,10 @@
       "suite": "5150",
       "official": "https://a44.asmdc.org/",
       "bio": [
-        "First elected to the Assembly in 2024",
-        "Elected to the Burbank City Council in 2020 and became Mayor of Burbank in 2023"
+        "Former Deputy Attorney General prosecuting public corruption, human trafficking and financial crimes; set up a Post-Conviction Review Unit",
+        "Burbank City Council, elected 2020; Mayor of Burbank from 2023",
+        "Elected to the Assembly in 2024",
+        "First in his family to graduate from college; raised by a single mother"
       ],
       "source": "https://schultz.asmdc.org/biography",
       "background": [
@@ -1556,7 +1621,10 @@
         "progressive"
       ],
       "dd": "https://calmatters.digitaldemocracy.org/legislators/nick-schultz-p-116675",
-      "cl": "https://capitollens.org/california/legislators/nick-schultz/"
+      "cl": "https://capitollens.org/california/legislators/nick-schultz/",
+      "education": [
+        "University of Oregon, bachelor's degree and law degree"
+      ]
     },
     {
       "d": 45,
@@ -1570,8 +1638,10 @@
       "suite": "8310",
       "official": "https://a45.asmdc.org/",
       "bio": [
-        "Became the first California Native American state lawmaker in 2018",
-        "Lifelong resident of the San Manuel Indian Reservation and member of the Serrano/Cahuilla tribe"
+        "First Native American on the California State Board of Education",
+        "San Bernardino Community College District trustee and San Bernardino County Supervisor",
+        "In 2018 became the first California Native American elected to the state Legislature",
+        "Former Chairman of the San Manuel Band of Mission Indians; lifelong resident of the San Manuel reservation"
       ],
       "source": "https://ramos.asmdc.org/biography",
       "endorsedBy": [
@@ -1583,7 +1653,12 @@
         "native"
       ],
       "dd": "https://calmatters.digitaldemocracy.org/legislators/james-ramos-p-85181",
-      "cl": "https://capitollens.org/california/legislators/james-ramos/"
+      "cl": "https://capitollens.org/california/legislators/james-ramos/",
+      "education": [
+        "Victor Valley College, associate degree in business",
+        "CSU San Bernardino, bachelor's in accounting",
+        "University of Redlands, MBA"
+      ]
     },
     {
       "d": 46,
@@ -1674,8 +1749,13 @@
       ],
       "suite": "5250",
       "official": "https://a48.asmdc.org/",
-      "bio": [],
-      "source": "https://rubio.asmdc.org/",
+      "bio": [
+        "Teacher for 16 years",
+        "More than 20 years in local elected office, including the Valley County Water Board and the Baldwin Park Unified School District board",
+        "Elected to the Assembly in 2016",
+        "Born in Juárez, Mexico; lives in Baldwin Park"
+      ],
+      "source": "https://rubio.asmdc.org/biography",
       "caucuses": [
         "latino",
         "women",
@@ -1683,7 +1763,11 @@
         "native"
       ],
       "dd": "https://calmatters.digitaldemocracy.org/legislators/blanca-rubio-p-41872",
-      "cl": "https://capitollens.org/california/legislators/blanca-rubio/"
+      "cl": "https://capitollens.org/california/legislators/blanca-rubio/",
+      "education": [
+        "Azusa Pacific, bachelor's in business administration",
+        "Azusa Pacific, master's in education with a multiple subject teaching credential"
+      ]
     },
     {
       "d": 49,
@@ -1865,8 +1949,10 @@
       "suite": "5640",
       "official": "https://a53.asmdc.org/",
       "bio": [
-        "Lifelong resident of the 53rd District, born and raised in Ontario",
-        "Mother of four and a grandmother"
+        "Healthcare career with Inter Valley Health Plan and ProMed Healthcare Administrators",
+        "Security professional with the Chaffey and Bonita school districts",
+        "Former member of the Commission on Peace Officer Standards and Training (POST)",
+        "Born and raised in Ontario; raised her children in Pomona"
       ],
       "source": "https://mrodriguez.asmdc.org/biography",
       "endorsedBy": [
@@ -1879,7 +1965,10 @@
         "native"
       ],
       "dd": "https://calmatters.digitaldemocracy.org/legislators/michelle-rodriguez-p-116677",
-      "cl": "https://capitollens.org/california/legislators/michelle-rodriguez/"
+      "cl": "https://capitollens.org/california/legislators/michelle-rodriguez/",
+      "education": [
+        "Northwest College, Medical Assistant certification"
+      ]
     },
     {
       "d": 54,
@@ -1893,9 +1982,8 @@
       "suite": "6150",
       "official": "https://a54.asmdc.org/",
       "bio": [
-        "First elected in 2024",
-        "Former chair of the LA County Democratic Party",
-        "Grew up in Section 8 housing; caregiver for his mother"
+        "Elected to the Assembly in November 2024",
+        "Became his mother's caregiver after her stroke"
       ],
       "source": "https://gonzalez.asmdc.org/biography",
       "endorsedBy": [
@@ -2127,10 +2215,9 @@
       "suite": "6120",
       "official": "https://a60.asmdc.org/",
       "bio": [
-        "Elected in 2022, reelected 2024",
-        "Former Riverside County Board of Education member and founder and CEO of SBX Youth and Family Services",
-        "Holds a DSW and MSW",
-        "On his official site, he says he is the first openly gay Black man to serve in the California Legislature and the first Black person to represent Riverside County"
+        "Founder and CEO of SBX Youth and Family Services",
+        "Riverside County Board of Education, 2020",
+        "Elected to the Assembly in 2022"
       ],
       "source": "https://jackson.asmdc.org/biography",
       "background": [
@@ -2150,7 +2237,12 @@
         "progressive"
       ],
       "dd": "https://calmatters.digitaldemocracy.org/legislators/corey-jackson-p-99646",
-      "cl": "https://capitollens.org/california/legislators/corey-jackson/"
+      "cl": "https://capitollens.org/california/legislators/corey-jackson/",
+      "education": [
+        "CSU San Bernardino, degree in political science",
+        "California Baptist University, Master of Social Work",
+        "California Baptist University, Doctor of Social Work"
+      ]
     },
     {
       "d": 61,
@@ -2165,7 +2257,10 @@
       "suite": "5520",
       "official": "https://a61.asmdc.org/",
       "bio": [
-        "First elected in June 2022"
+        "Civic engagement director for the nonprofit LAVoice",
+        "Operational director for the California Democratic Party",
+        "Chief of staff to several Assemblymembers",
+        "Elected to the Assembly in 2022; born and raised in Los Angeles County"
       ],
       "source": "https://mckinnor.asmdc.org/biography",
       "endorsedBy": [
@@ -2180,7 +2275,10 @@
         "progressive"
       ],
       "dd": "https://calmatters.digitaldemocracy.org/legislators/tina-mckinnor-p-19064",
-      "cl": "https://capitollens.org/california/legislators/tina-mckinnor/"
+      "cl": "https://capitollens.org/california/legislators/tina-mckinnor/",
+      "education": [
+        "CSU Dominguez Hills, BA in Accounting"
+      ]
     },
     {
       "d": 62,
@@ -2236,10 +2334,12 @@
       "suite": "4520",
       "official": "https://ad63.asmrc.org/",
       "bio": [
-        "Elected in an August 2025 special election",
-        "Lake Elsinore councilmember since 2012, including three terms as mayor; 26+ years in banking"
+        "More than 26 years in banking; credit union manager and business owner",
+        "Lake Elsinore City Council from 2012, including three terms as mayor",
+        "Elected to the Assembly in an August 2025 special election",
+        "Volunteer with groups including Cops for Kids, Operation Homefront and the Trauma Intervention Program"
       ],
-      "source": "https://ad63.asmrc.org/",
+      "source": "https://ad63.asmrc.org/biography/",
       "background": [
         "Former mayor",
         "Former city councilmember"
@@ -2262,10 +2362,12 @@
       "suite": "4510",
       "official": "https://a64.asmdc.org/",
       "bio": [
-        "Sworn in December 2022",
-        "Most recently served as Mayor of Downey"
+        "Attorney since 2003",
+        "Downey City Council, elected 2016; Mayor of Downey from 2020 for two terms, the first Latina elected to that post",
+        "Elected to the Assembly in 2022",
+        "Daughter of a nurse and a public school bus driver; boxer with a black belt in karate"
       ],
-      "source": "https://pacheco.asmdc.org/press-releases/20221205-blanca-pacheco-sworn-member-california-state-assembly",
+      "source": "https://pacheco.asmdc.org/biography",
       "background": [
         "Former mayor"
       ],
@@ -2276,7 +2378,11 @@
         "problemsolvers"
       ],
       "dd": "https://calmatters.digitaldemocracy.org/legislators/blanca-pacheco-p-99633",
-      "cl": "https://capitollens.org/california/legislators/blanca-pacheco/"
+      "cl": "https://capitollens.org/california/legislators/blanca-pacheco/",
+      "education": [
+        "UCLA, bachelor's in political science with a specialization in Chicano/a studies (1998)",
+        "Loyola Law School"
+      ]
     },
     {
       "d": 65,
@@ -2351,9 +2457,9 @@
       "suite": "8320",
       "official": "https://a69.asmdc.org/",
       "bio": [
-        "Elected in 2022",
-        "Entrepreneur in tech and telecom startups and a former local teacher",
-        "Grew up in Long Beach and attended public schools"
+        "Entrepreneur and business owner in tech and telecom startups; also worked as a local teacher",
+        "Elected to the Assembly in 2022",
+        "Grew up in Long Beach and attended public schools there"
       ],
       "source": "https://lowenthal.asmdc.org/biography",
       "background": [
@@ -2448,8 +2554,8 @@
       "suite": "8120",
       "official": "https://a73.asmdc.org/",
       "bio": [
-        "Elected in 2018",
-        "Businesswoman; named Legislator of the Year by the California Life Sciences Association, California Family Business Association and California PACE Association"
+        "Businesswoman and community leader",
+        "Elected to the Assembly in 2018"
       ],
       "source": "https://petrie-norris.asmdc.org/biography",
       "background": [
@@ -2599,9 +2705,10 @@
       "suite": "4150",
       "official": "https://a77.asmdc.org/",
       "bio": [
-        "First elected in 2018; reelected to a fourth term in 2024",
-        "Fourth-generation San Diego County resident",
-        "Former Encinitas Planning Commissioner and City Councilmember, elected in 2016"
+        "Worked for Fortune 500 companies, nonprofits and higher education; started a business making sensory-friendly clothing for girls",
+        "Former PTA leader; Encinitas Planning Commission",
+        "Encinitas City Council, elected 2016",
+        "Elected to the Assembly in 2018; fourth-generation San Diego County resident"
       ],
       "source": "https://boerner.asmdc.org/biography",
       "background": [
@@ -2615,7 +2722,11 @@
         "women"
       ],
       "dd": "https://calmatters.digitaldemocracy.org/legislators/tasha-boerner-horvath-p-99624",
-      "cl": "https://capitollens.org/california/legislators/tasha-boerner/"
+      "cl": "https://capitollens.org/california/legislators/tasha-boerner/",
+      "education": [
+        "UC Berkeley, BA in Political Science",
+        "Claremont Graduate University, MA in International Studies"
+      ]
     },
     {
       "d": 78,

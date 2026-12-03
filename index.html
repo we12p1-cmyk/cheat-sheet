@@ -354,6 +354,7 @@ button.org[aria-pressed=true] .orgmark{box-shadow:0 0 0 2px #fff}
 .pd-actions{display:flex;justify-content:flex-end;gap:10px;margin-top:14px}
 .pd-actions button{min-height:44px;padding:0 18px;border-radius:8px;font:inherit;font-weight:700;border:1.5px solid var(--ink);background:transparent;color:var(--ink);cursor:pointer}
 .pd-actions .primary{background:var(--ink);color:var(--panel)}
+.edu{margin:4px 0 2px}
 </style>
 </head>
 <body>
@@ -469,7 +470,9 @@ function aboutHtml(m) {
   const p = PROFILES[m.d]; if (!p) return "";
   let out = "";
   if (p.bio && p.bio.length)
-    out += '<ul class="bul">' + p.bio.map(b => "<li>" + escapeHtml(b) + "</li>").join("") + '</ul><small>Source: ' + link(p.source, "official biography") + "</small>";
+    out += '<ul class="bul">' + p.bio.map(b => "<li>" + escapeHtml(b) + "</li>").join("") + "</ul>" +
+      (p.education && p.education.length ? '<p class="edu"><b>Education:</b> ' + p.education.map(escapeHtml).join("; ") + "</p>" : "") +
+      '<small>Source: ' + link(p.source, "official biography") + (p.extraSource ? " · also " + link(p.extraSource, "another official government page") : "") + "</small>";
   if (p.campaignBio && p.campaignBio.length)
     out += (out ? '<ul class="bul camp">' : '<ul class="bul">') + p.campaignBio.map(b => "<li>" + escapeHtml(b) + ' <small class="tag">(campaign site)</small></li>').join("") +
            '</ul><small>Source: ' + link(p.campaignSource || p.campaign, "campaign website") + "</small>";
@@ -2063,7 +2066,7 @@ function printSheet(d, work) {
         '<div class="ps-field"><span>Date</span><b>' + escapeHtml(work.date || "") + "</b></div>" +
       "</div>" +
       '<div class="ps-notes"><h3>Meeting notes</h3><div class="ps-lines">' + "<div></div>".repeat(30) + "</div></div>" +
-      '<footer class="ps-foot">Printed ' + today + " · Sources: official Assembly biographies; district and city boundaries from the State of California and U.S. Census; neighborhoods from LA County. Check for updates before relying on it.</footer>" +
+      '<footer class="ps-foot">Printed ' + today + " · Sources: official Assembly biographies and other official government pages; district and city boundaries from the State of California and U.S. Census; neighborhoods from LA County. Check for updates before relying on it.</footer>" +
     "</div>";
   document.body.classList.add("printing");
   const go = () => { window.print(); };
