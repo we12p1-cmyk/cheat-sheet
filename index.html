@@ -337,6 +337,23 @@ button.org[aria-pressed=true] .orgmark{box-shadow:0 0 0 2px #fff}
 #splash.still *{animation:none !important}
 #splash.still .sp-line{stroke-dashoffset:0}
 #splash.still .sp-fill,#splash.still .sp-word{opacity:1}
+
+.ps-work{display:flex;gap:12px;margin:4px 0 6px;break-inside:avoid}
+.ps-field{flex:1;display:flex;flex-direction:column}
+.ps-field.wide{flex:2.2}
+.ps-field span{font-size:9.5pt;letter-spacing:.06em;text-transform:uppercase;color:#465063;font-weight:700}
+.ps-field b{display:block;min-height:0.3in;border-bottom:1.5px solid #111a27;font-size:12pt;padding:4px 2px 2px}
+#printdlg{border:none;border-radius:14px;padding:22px 22px 18px;width:min(92vw,440px);background:var(--panel);color:var(--ink);box-shadow:0 20px 60px rgba(0,0,0,.35)}
+#printdlg::backdrop{background:rgba(10,15,22,.5)}
+#printdlg h2{margin:0 0 4px;font-size:1.25rem}
+#printdlg .pd-help{margin:0 0 12px;color:var(--muted);font-size:.92rem}
+#printdlg label{display:block;font-weight:700;font-size:.9rem;margin:0 0 10px}
+#printdlg input{display:block;width:100%;box-sizing:border-box;margin-top:4px;padding:10px 12px;font:inherit;font-weight:400;font-size:1rem;
+  border:1.5px solid var(--line);border-radius:8px;background:var(--bg);color:var(--ink);min-height:44px}
+#printdlg input:focus{outline:3px solid var(--focus);outline-offset:1px}
+.pd-actions{display:flex;justify-content:flex-end;gap:10px;margin-top:14px}
+.pd-actions button{min-height:44px;padding:0 18px;border-radius:8px;font:inherit;font-weight:700;border:1.5px solid var(--ink);background:transparent;color:var(--ink);cursor:pointer}
+.pd-actions .primary{background:var(--ink);color:var(--panel)}
 </style>
 </head>
 <body>
@@ -1379,7 +1396,7 @@ $("card").addEventListener("click", e => {
   if (e.target.closest('[data-action="reset"]')) clearSelection();
   else if (e.target.closest('[data-action="close"]')) clearSelection({ zoomOut: false });
   else if (e.target.closest('[data-action="yearbook"]')) openYearbook(state.selected);
-  else if (e.target.closest('[data-action="print"]')) printSheet(state.selected);
+  else if (e.target.closest('[data-action="print"]')) askPrint(state.selected);
 });
 document.addEventListener("keydown", e => { if (e.key === "Escape" && $("yb").hidden && state.selected != null && document.activeElement !== input) clearSelection({ zoomOut: false }); });
 
@@ -1701,7 +1718,7 @@ yb.addEventListener("click", e => {
   const cat = e.target.closest("[data-ybcat]");
   if (cat) { showYbCat(cat.dataset.ybcat); return; }
   const printBtn = e.target.closest("[data-ybprint]");
-  if (printBtn) { printSheet(+printBtn.dataset.ybprint); return; }
+  if (printBtn) { askPrint(+printBtn.dataset.ybprint); return; }
   const card = e.target.closest("[data-yb]"), back = e.target.closest("[data-ybback]"), mapBtn = e.target.closest("[data-ybmap]");
   if (card) openYearbook(+card.dataset.yb);
   else if (back) openYearbook(ybTrail.pop(), true);
@@ -1937,7 +1954,8 @@ function districtMapSvg(d, W, H) {
   return out + "</svg>";
 }
 
-function printSheet(d) {
+function printSheet(d, work) {
+  work = work || {};
   const m = byDistrict.get(d); if (!m) return;
   const p = PROFILES[d] || {};
   const photo = photoFor(m);
@@ -1968,6 +1986,11 @@ function printSheet(d) {
         (bg ? "<p><b>Prior roles:</b> " + bg + "</p>" : "") +
         (schools ? "<p><b>Schools:</b> " + schools + "</p>" : "") ||
         "<p>" + (m.isNew ? "New member: official biography not posted yet." : "No official biography on file.") + "</p>") +
+      '<div class="ps-work">' +
+        '<div class="ps-field wide"><span>Bill / topic</span><b>' + escapeHtml(work.bill || "") + "</b></div>" +
+        '<div class="ps-field"><span>Meeting with</span><b>' + escapeHtml(work.who || "") + "</b></div>" +
+        '<div class="ps-field"><span>Date</span><b>' + escapeHtml(work.date || "") + "</b></div>" +
+      "</div>" +
       '<div class="ps-notes"><h3>Meeting notes</h3><div class="ps-lines">' + "<div></div>".repeat(30) + "</div></div>" +
       '<footer class="ps-foot">Printed ' + today + " · Sources: official Assembly biographies; district and city boundaries from the State of California and U.S. Census; neighborhoods from LA County. Check for updates before relying on it.</footer>" +
     "</div>";
@@ -1980,10 +2003,45 @@ function printSheet(d) {
 }
 window.addEventListener("afterprint", () => document.body.classList.remove("printing"));
 
+
+// Before printing: optional bill/topic, who the meeting is with, and date. Leave blank to fill in by hand.
+function askPrint(d) {
+  const m = byDistrict.get(d); if (!m) return;
+  initPrintDialog();
+  const dlg = $("printdlg");
+  if (!dlg || typeof dlg.showModal !== "function") { printSheet(d); return; }
+  $("pd-date").value = new Date().toLocaleDateString("en-US", { month: "short", day: "numeric", year: "numeric" });
+  $("pd-title").textContent = "Print one-pager: " + m.name;
+  $("pd-who").value = m.name;
+  dlg.dataset.d = d;
+  dlg.showModal();
+  setTimeout(() => $("pd-bill").focus(), 30);
+}
+function initPrintDialog() {
+  const dlg = $("printdlg"); if (!dlg || dlg.dataset.ready) return; dlg.dataset.ready = "1";
+  dlg.addEventListener("submit", e => {
+    e.preventDefault();
+    const d = +dlg.dataset.d, work = { bill: $("pd-bill").value.trim(), who: $("pd-who").value.trim(), date: $("pd-date").value.trim() };
+    dlg.close();
+    setTimeout(() => printSheet(d, work), 60);
+  });
+  $("pd-cancel").addEventListener("click", () => dlg.close());
+}
+
 // Installed-app support: register the service worker (offline copy). Harmless if unsupported.
 if ("serviceWorker" in navigator && location.protocol === "https:")
   window.addEventListener("load", () => navigator.serviceWorker.register("sw.js").catch(() => {}));
 </script>
+<dialog id="printdlg" aria-labelledby="pd-title">
+  <form method="dialog">
+    <h2 id="pd-title">Print one-pager</h2>
+    <p class="pd-help">Optional. Anything left blank prints as a line to fill in by hand.</p>
+    <label>Bill or topic<input id="pd-bill" type="text" placeholder="e.g. AB 1234 – Housing streamlining" autocomplete="off"></label>
+    <label>Meeting with<input id="pd-who" type="text" autocomplete="off"></label>
+    <label>Date<input id="pd-date" type="text" autocomplete="off"></label>
+    <div class="pd-actions"><button type="button" id="pd-cancel">Cancel</button><button type="submit" class="primary">Print</button></div>
+  </form>
+</dialog>
 <div id="printsheet" aria-hidden="true"></div>
 </body>
 </html>
