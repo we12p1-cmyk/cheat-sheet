@@ -18,7 +18,8 @@
     "A member's caucuses lists caucus ids. Taken only from each caucus's published roster, matching name AND district.",
     "Rosters checked Dec 2, 2026 still show the 2025–26 session, so new members aren't listed yet; add them as caucuses post 2027–28 rosters.",
     "To add information, add a new field to members here, then add a row for it in CARD_ROWS in index.html.",
-    "dd: the member's own profile on CalMatters Digital Democracy (linked from the card's Learn more button). New members have none until their profile exists."
+    "dd: the member's own profile on CalMatters Digital Democracy (linked from the card's Learn more button). New members have none until their profile exists.",
+    "cl: the member's own page on Capitol Lens (voting record), also linked from Learn more. New members have none until their page exists."
   ],
   "_progress": [
     "Dec 1, 2026: 59 of 60 returning members have an official bio; district 48 (Rubio) still needs one.",
@@ -191,7 +192,8 @@
         "women",
         "native"
       ],
-      "dd": "https://calmatters.digitaldemocracy.org/legislators/heather-hadwick-p-116669"
+      "dd": "https://calmatters.digitaldemocracy.org/legislators/heather-hadwick-p-116669",
+      "cl": "https://capitollens.org/california/legislators/heather-hadwick/"
     },
     {
       "d": 2,
@@ -228,7 +230,8 @@
         "native",
         "progressive"
       ],
-      "dd": "https://calmatters.digitaldemocracy.org/legislators/chris-rogers-p-89132"
+      "dd": "https://calmatters.digitaldemocracy.org/legislators/chris-rogers-p-89132",
+      "cl": "https://capitollens.org/california/legislators/chris-rogers/"
     },
     {
       "d": 3,
@@ -274,7 +277,8 @@
         "women",
         "native"
       ],
-      "dd": "https://calmatters.digitaldemocracy.org/legislators/cecilia-aguiar-curry-p-42246"
+      "dd": "https://calmatters.digitaldemocracy.org/legislators/cecilia-aguiar-curry-p-42246",
+      "cl": "https://capitollens.org/california/legislators/cecilia-aguiar-curry/"
     },
     {
       "d": 5,
@@ -312,7 +316,8 @@
       "endorsedBy": [
         "cayimby"
       ],
-      "dd": "https://calmatters.digitaldemocracy.org/legislators/joe-patterson-p-69443"
+      "dd": "https://calmatters.digitaldemocracy.org/legislators/joe-patterson-p-69443",
+      "cl": "https://capitollens.org/california/legislators/joe-patterson/"
     },
     {
       "d": 6,
@@ -350,7 +355,8 @@
         "jewish",
         "native"
       ],
-      "dd": "https://calmatters.digitaldemocracy.org/legislators/maggy-krell-p-12421"
+      "dd": "https://calmatters.digitaldemocracy.org/legislators/maggy-krell-p-12421",
+      "cl": "https://capitollens.org/california/legislators/maggy-krell/"
     },
     {
       "d": 7,
@@ -402,7 +408,8 @@
       "endorsedBy": [
         "cayimby"
       ],
-      "dd": "https://calmatters.digitaldemocracy.org/legislators/david-tangipa-p-116683"
+      "dd": "https://calmatters.digitaldemocracy.org/legislators/david-tangipa-p-116683",
+      "cl": "https://capitollens.org/california/legislators/david-tangipa/"
     },
     {
       "d": 9,
@@ -434,7 +441,8 @@
       "caucuses": [
         "problemsolvers"
       ],
-      "dd": "https://calmatters.digitaldemocracy.org/legislators/heath-flora-p-41870"
+      "dd": "https://calmatters.digitaldemocracy.org/legislators/heath-flora-p-41870",
+      "cl": "https://capitollens.org/california/legislators/heath-flora/"
     },
     {
       "d": 10,
@@ -474,7 +482,8 @@
         "women",
         "native"
       ],
-      "dd": "https://calmatters.digitaldemocracy.org/legislators/stephanie-nguyen-p-56724"
+      "dd": "https://calmatters.digitaldemocracy.org/legislators/stephanie-nguyen-p-56724",
+      "cl": "https://capitollens.org/california/legislators/stephanie-nguyen/"
     },
     {
       "d": 11,
@@ -521,7 +530,8 @@
         "women",
         "native"
       ],
-      "dd": "https://calmatters.digitaldemocracy.org/legislators/lori-wilson-p-99657"
+      "dd": "https://calmatters.digitaldemocracy.org/legislators/lori-wilson-p-99657",
+      "cl": "https://capitollens.org/california/legislators/lori-wilson/"
     },
     {
       "d": 12,
@@ -562,7 +572,8 @@
         "women",
         "problemsolvers"
       ],
-      "dd": "https://calmatters.digitaldemocracy.org/legislators/rhodesia-ransom-p-116670"
+      "dd": "https://calmatters.digitaldemocracy.org/legislators/rhodesia-ransom-p-116670",
+      "cl": "https://capitollens.org/california/legislators/rhodesia-ransom/"
     },
     {
       "d": 14,
@@ -591,7 +602,8 @@
         "women",
         "progressive"
       ],
-      "dd": "https://calmatters.digitaldemocracy.org/legislators/buffy-wicks-p-99255"
+      "dd": "https://calmatters.digitaldemocracy.org/legislators/buffy-wicks-p-99255",
+      "cl": "https://capitollens.org/california/legislators/buffy-wicks/"
     },
     {
       "d": 15,
@@ -623,7 +635,8 @@
         "women",
         "problemsolvers"
       ],
-      "dd": "https://calmatters.digitaldemocracy.org/legislators/anamarie-avila-farias-p-109394"
+      "dd": "https://calmatters.digitaldemocracy.org/legislators/anamarie-avila-farias-p-109394",
+      "cl": "https://capitollens.org/california/legislators/anamarie-avila-farias/"
     },
     {
       "d": 16,
@@ -663,7 +676,8 @@
         "native",
         "progressive"
       ],
-      "dd": "https://calmatters.digitaldemocracy.org/legislators/rebecca-bauer-kahan-p-99247"
+      "dd": "https://calmatters.digitaldemocracy.org/legislators/rebecca-bauer-kahan-p-99247",
+      "cl": "https://capitollens.org/california/legislators/rebecca-bauer-kahan/"
     },
     {
       "d": 17,
@@ -698,7 +712,8 @@
         "jewish",
         "progressive"
       ],
-      "dd": "https://calmatters.digitaldemocracy.org/legislators/matt-haney-p-99656"
+      "dd": "https://calmatters.digitaldemocracy.org/legislators/matt-haney-p-99656",
+      "cl": "https://capitollens.org/california/legislators/matt-haney/"
     },
     {
       "d": 18,
@@ -739,7 +754,8 @@
         "women",
         "progressive"
       ],
-      "dd": "https://calmatters.digitaldemocracy.org/legislators/mia-bonta-p-99625"
+      "dd": "https://calmatters.digitaldemocracy.org/legislators/mia-bonta-p-99625",
+      "cl": "https://capitollens.org/california/legislators/mia-bonta/"
     },
     {
       "d": 19,
@@ -768,7 +784,8 @@
         "women",
         "progressive"
       ],
-      "dd": "https://calmatters.digitaldemocracy.org/legislators/catherine-stefani-p-116671"
+      "dd": "https://calmatters.digitaldemocracy.org/legislators/catherine-stefani-p-116671",
+      "cl": "https://capitollens.org/california/legislators/catherine-stefani/"
     },
     {
       "d": 20,
@@ -797,7 +814,8 @@
         "women",
         "progressive"
       ],
-      "dd": "https://calmatters.digitaldemocracy.org/legislators/liz-ortega-p-99619"
+      "dd": "https://calmatters.digitaldemocracy.org/legislators/liz-ortega-p-99619",
+      "cl": "https://capitollens.org/california/legislators/liz-ortega/"
     },
     {
       "d": 21,
@@ -825,7 +843,8 @@
       "caucuses": [
         "women"
       ],
-      "dd": "https://calmatters.digitaldemocracy.org/legislators/diane-papan-p-99626"
+      "dd": "https://calmatters.digitaldemocracy.org/legislators/diane-papan-p-99626",
+      "cl": "https://capitollens.org/california/legislators/diane-papan/"
     },
     {
       "d": 22,
@@ -851,7 +870,8 @@
       "caucuses": [
         "problemsolvers"
       ],
-      "dd": "https://calmatters.digitaldemocracy.org/legislators/juan-alanis-p-99659"
+      "dd": "https://calmatters.digitaldemocracy.org/legislators/juan-alanis-p-99659",
+      "cl": "https://capitollens.org/california/legislators/juan-alanis/"
     },
     {
       "d": 23,
@@ -888,7 +908,8 @@
         "native",
         "progressive"
       ],
-      "dd": "https://calmatters.digitaldemocracy.org/legislators/marc-berman-p-41882"
+      "dd": "https://calmatters.digitaldemocracy.org/legislators/marc-berman-p-41882",
+      "cl": "https://capitollens.org/california/legislators/marc-berman/"
     },
     {
       "d": 24,
@@ -920,7 +941,8 @@
         "native",
         "progressive"
       ],
-      "dd": "https://calmatters.digitaldemocracy.org/legislators/alex-lee-p-96831"
+      "dd": "https://calmatters.digitaldemocracy.org/legislators/alex-lee-p-96831",
+      "cl": "https://capitollens.org/california/legislators/alex-lee/"
     },
     {
       "d": 25,
@@ -957,7 +979,8 @@
         "native",
         "progressive"
       ],
-      "dd": "https://calmatters.digitaldemocracy.org/legislators/ash-kalra-p-41876"
+      "dd": "https://calmatters.digitaldemocracy.org/legislators/ash-kalra-p-41876",
+      "cl": "https://capitollens.org/california/legislators/ash-kalra/"
     },
     {
       "d": 26,
@@ -997,7 +1020,8 @@
         "progressive",
         "problemsolvers"
       ],
-      "dd": "https://calmatters.digitaldemocracy.org/legislators/patrick-ahrens-p-40806"
+      "dd": "https://calmatters.digitaldemocracy.org/legislators/patrick-ahrens-p-40806",
+      "cl": "https://capitollens.org/california/legislators/patrick-ahrens/"
     },
     {
       "d": 27,
@@ -1049,7 +1073,8 @@
         "jewish",
         "centralcoast"
       ],
-      "dd": "https://calmatters.digitaldemocracy.org/legislators/gail-pellerin-p-85076"
+      "dd": "https://calmatters.digitaldemocracy.org/legislators/gail-pellerin-p-85076",
+      "cl": "https://capitollens.org/california/legislators/gail-pellerin/"
     },
     {
       "d": 29,
@@ -1088,7 +1113,8 @@
         "progressive",
         "centralcoast"
       ],
-      "dd": "https://calmatters.digitaldemocracy.org/legislators/robert-rivas-p-99252"
+      "dd": "https://calmatters.digitaldemocracy.org/legislators/robert-rivas-p-99252",
+      "cl": "https://capitollens.org/california/legislators/robert-rivas/"
     },
     {
       "d": 30,
@@ -1120,7 +1146,8 @@
         "progressive",
         "centralcoast"
       ],
-      "dd": "https://calmatters.digitaldemocracy.org/legislators/dawn-addis-p-99641"
+      "dd": "https://calmatters.digitaldemocracy.org/legislators/dawn-addis-p-99641",
+      "cl": "https://capitollens.org/california/legislators/dawn-addis/"
     },
     {
       "d": 31,
@@ -1230,7 +1257,8 @@
         "progressive",
         "centralcoast"
       ],
-      "dd": "https://calmatters.digitaldemocracy.org/legislators/gregg-hart-p-99630"
+      "dd": "https://calmatters.digitaldemocracy.org/legislators/gregg-hart-p-99630",
+      "cl": "https://capitollens.org/california/legislators/gregg-hart/"
     },
     {
       "d": 38,
@@ -1261,7 +1289,8 @@
         "progressive",
         "centralcoast"
       ],
-      "dd": "https://calmatters.digitaldemocracy.org/legislators/steve-bennett-p-99620"
+      "dd": "https://calmatters.digitaldemocracy.org/legislators/steve-bennett-p-99620",
+      "cl": "https://capitollens.org/california/legislators/steve-bennett/"
     },
     {
       "d": 39,
@@ -1299,7 +1328,8 @@
         "native",
         "problemsolvers"
       ],
-      "dd": "https://calmatters.digitaldemocracy.org/legislators/juan-carrillo-p-99631"
+      "dd": "https://calmatters.digitaldemocracy.org/legislators/juan-carrillo-p-99631",
+      "cl": "https://capitollens.org/california/legislators/juan-carrillo/"
     },
     {
       "d": 40,
@@ -1331,7 +1361,8 @@
         "women",
         "native"
       ],
-      "dd": "https://calmatters.digitaldemocracy.org/legislators/pilar-schiavo-p-4581"
+      "dd": "https://calmatters.digitaldemocracy.org/legislators/pilar-schiavo-p-4581",
+      "cl": "https://capitollens.org/california/legislators/pilar-schiavo/"
     },
     {
       "d": 41,
@@ -1371,7 +1402,8 @@
         "aapi",
         "native"
       ],
-      "dd": "https://calmatters.digitaldemocracy.org/legislators/john-harabedian-p-116673"
+      "dd": "https://calmatters.digitaldemocracy.org/legislators/john-harabedian-p-116673",
+      "cl": "https://capitollens.org/california/legislators/john-harabedian/"
     },
     {
       "d": 42,
@@ -1421,7 +1453,8 @@
         "women",
         "progressive"
       ],
-      "dd": "https://calmatters.digitaldemocracy.org/legislators/celeste-rodriguez-p-116674"
+      "dd": "https://calmatters.digitaldemocracy.org/legislators/celeste-rodriguez-p-116674",
+      "cl": "https://capitollens.org/california/legislators/celeste-rodriguez/"
     },
     {
       "d": 44,
@@ -1451,7 +1484,8 @@
       "caucuses": [
         "progressive"
       ],
-      "dd": "https://calmatters.digitaldemocracy.org/legislators/nick-schultz-p-116675"
+      "dd": "https://calmatters.digitaldemocracy.org/legislators/nick-schultz-p-116675",
+      "cl": "https://capitollens.org/california/legislators/nick-schultz/"
     },
     {
       "d": 45,
@@ -1477,7 +1511,8 @@
         "latino",
         "native"
       ],
-      "dd": "https://calmatters.digitaldemocracy.org/legislators/james-ramos-p-85181"
+      "dd": "https://calmatters.digitaldemocracy.org/legislators/james-ramos-p-85181",
+      "cl": "https://capitollens.org/california/legislators/james-ramos/"
     },
     {
       "d": 46,
@@ -1536,7 +1571,8 @@
         "progressive",
         "centralcoast"
       ],
-      "dd": "https://calmatters.digitaldemocracy.org/legislators/jesse-gabriel-p-95387"
+      "dd": "https://calmatters.digitaldemocracy.org/legislators/jesse-gabriel-p-95387",
+      "cl": "https://capitollens.org/california/legislators/jesse-gabriel/"
     },
     {
       "d": 47,
@@ -1571,7 +1607,8 @@
         "jewish",
         "native"
       ],
-      "dd": "https://calmatters.digitaldemocracy.org/legislators/blanca-rubio-p-41872"
+      "dd": "https://calmatters.digitaldemocracy.org/legislators/blanca-rubio-p-41872",
+      "cl": "https://capitollens.org/california/legislators/blanca-rubio/"
     },
     {
       "d": 49,
@@ -1608,7 +1645,8 @@
         "native",
         "progressive"
       ],
-      "dd": "https://calmatters.digitaldemocracy.org/legislators/mike-fong-p-99658"
+      "dd": "https://calmatters.digitaldemocracy.org/legislators/mike-fong-p-99658",
+      "cl": "https://capitollens.org/california/legislators/mike-fong/"
     },
     {
       "d": 50,
@@ -1647,7 +1685,8 @@
         "native",
         "progressive"
       ],
-      "dd": "https://calmatters.digitaldemocracy.org/legislators/robert-garcia-p-48642"
+      "dd": "https://calmatters.digitaldemocracy.org/legislators/robert-garcia-p-48642",
+      "cl": "https://capitollens.org/california/legislators/robert-garcia/"
     },
     {
       "d": 51,
@@ -1685,7 +1724,8 @@
         "native",
         "progressive"
       ],
-      "dd": "https://calmatters.digitaldemocracy.org/legislators/rick-chavez-zbur-p-99632"
+      "dd": "https://calmatters.digitaldemocracy.org/legislators/rick-chavez-zbur-p-99632",
+      "cl": "https://capitollens.org/california/legislators/rick-zbur/"
     },
     {
       "d": 52,
@@ -1721,7 +1761,8 @@
         "women",
         "native"
       ],
-      "dd": "https://calmatters.digitaldemocracy.org/legislators/jessica-caloza-p-116676"
+      "dd": "https://calmatters.digitaldemocracy.org/legislators/jessica-caloza-p-116676",
+      "cl": "https://capitollens.org/california/legislators/jessica-caloza/"
     },
     {
       "d": 53,
@@ -1747,7 +1788,8 @@
         "women",
         "native"
       ],
-      "dd": "https://calmatters.digitaldemocracy.org/legislators/michelle-rodriguez-p-116677"
+      "dd": "https://calmatters.digitaldemocracy.org/legislators/michelle-rodriguez-p-116677",
+      "cl": "https://capitollens.org/california/legislators/michelle-rodriguez/"
     },
     {
       "d": 54,
@@ -1778,7 +1820,8 @@
         "progressive",
         "problemsolvers"
       ],
-      "dd": "https://calmatters.digitaldemocracy.org/legislators/mark-gonzalez-p-116678"
+      "dd": "https://calmatters.digitaldemocracy.org/legislators/mark-gonzalez-p-116678",
+      "cl": "https://capitollens.org/california/legislators/mark-gonzalez/"
     },
     {
       "d": 55,
@@ -1835,7 +1878,8 @@
         "native",
         "progressive"
       ],
-      "dd": "https://calmatters.digitaldemocracy.org/legislators/isaac-bryan-p-99643"
+      "dd": "https://calmatters.digitaldemocracy.org/legislators/isaac-bryan-p-99643",
+      "cl": "https://capitollens.org/california/legislators/isaac-bryan/"
     },
     {
       "d": 56,
@@ -1869,7 +1913,8 @@
         "women",
         "native"
       ],
-      "dd": "https://calmatters.digitaldemocracy.org/legislators/lisa-calderon-p-99629"
+      "dd": "https://calmatters.digitaldemocracy.org/legislators/lisa-calderon-p-99629",
+      "cl": "https://capitollens.org/california/legislators/lisa-calderon/"
     },
     {
       "d": 57,
@@ -1908,7 +1953,8 @@
         "women",
         "progressive"
       ],
-      "dd": "https://calmatters.digitaldemocracy.org/legislators/sade-elhawary-p-116679"
+      "dd": "https://calmatters.digitaldemocracy.org/legislators/sade-elhawary-p-116679",
+      "cl": "https://capitollens.org/california/legislators/sade-elhawary/"
     },
     {
       "d": 58,
@@ -1962,7 +2008,8 @@
         "cayimby",
         "calabor"
       ],
-      "dd": "https://calmatters.digitaldemocracy.org/legislators/phillip-chen-p-41871"
+      "dd": "https://calmatters.digitaldemocracy.org/legislators/phillip-chen-p-41871",
+      "cl": "https://capitollens.org/california/legislators/phillip-chen/"
     },
     {
       "d": 60,
@@ -1998,7 +2045,8 @@
         "native",
         "progressive"
       ],
-      "dd": "https://calmatters.digitaldemocracy.org/legislators/corey-jackson-p-99646"
+      "dd": "https://calmatters.digitaldemocracy.org/legislators/corey-jackson-p-99646",
+      "cl": "https://capitollens.org/california/legislators/corey-jackson/"
     },
     {
       "d": 61,
@@ -2027,7 +2075,8 @@
         "native",
         "progressive"
       ],
-      "dd": "https://calmatters.digitaldemocracy.org/legislators/tina-mckinnor-p-19064"
+      "dd": "https://calmatters.digitaldemocracy.org/legislators/tina-mckinnor-p-19064",
+      "cl": "https://capitollens.org/california/legislators/tina-mckinnor/"
     },
     {
       "d": 62,
@@ -2064,7 +2113,8 @@
         "lgbtq",
         "problemsolvers"
       ],
-      "dd": "https://calmatters.digitaldemocracy.org/legislators/jose-luis-solache-p-113495"
+      "dd": "https://calmatters.digitaldemocracy.org/legislators/jose-luis-solache-p-113495",
+      "cl": "https://capitollens.org/california/legislators/jose-solache/"
     },
     {
       "d": 63,
@@ -2090,7 +2140,8 @@
       "caucuses": [
         "women"
       ],
-      "dd": "https://calmatters.digitaldemocracy.org/legislators/natasha-johnson-p-128804"
+      "dd": "https://calmatters.digitaldemocracy.org/legislators/natasha-johnson-p-128804",
+      "cl": "https://capitollens.org/california/legislators/natasha-johnson/"
     },
     {
       "d": 64,
@@ -2117,7 +2168,8 @@
         "native",
         "problemsolvers"
       ],
-      "dd": "https://calmatters.digitaldemocracy.org/legislators/blanca-pacheco-p-99633"
+      "dd": "https://calmatters.digitaldemocracy.org/legislators/blanca-pacheco-p-99633",
+      "cl": "https://capitollens.org/california/legislators/blanca-pacheco/"
     },
     {
       "d": 65,
@@ -2210,7 +2262,8 @@
         "jewish",
         "native"
       ],
-      "dd": "https://calmatters.digitaldemocracy.org/legislators/josh-lowenthal-p-98459"
+      "dd": "https://calmatters.digitaldemocracy.org/legislators/josh-lowenthal-p-98459",
+      "cl": "https://capitollens.org/california/legislators/josh-lowenthal/"
     },
     {
       "d": 70,
@@ -2254,7 +2307,8 @@
         "women",
         "native"
       ],
-      "dd": "https://calmatters.digitaldemocracy.org/legislators/kate-sanchez-p-99622"
+      "dd": "https://calmatters.digitaldemocracy.org/legislators/kate-sanchez-p-99622",
+      "cl": "https://capitollens.org/california/legislators/kate-sanchez/"
     },
     {
       "d": 72,
@@ -2310,7 +2364,8 @@
       "caucuses": [
         "women"
       ],
-      "dd": "https://calmatters.digitaldemocracy.org/legislators/cottie-petrie-norris-p-99251"
+      "dd": "https://calmatters.digitaldemocracy.org/legislators/cottie-petrie-norris-p-99251",
+      "cl": "https://capitollens.org/california/legislators/cottie-petrie-norris/"
     },
     {
       "d": 74,
@@ -2374,7 +2429,8 @@
           ]
         }
       ],
-      "dd": "https://calmatters.digitaldemocracy.org/legislators/carl-demaio-p-95535"
+      "dd": "https://calmatters.digitaldemocracy.org/legislators/carl-demaio-p-95535",
+      "cl": "https://capitollens.org/california/legislators/carl-demaio/"
     },
     {
       "d": 76,
@@ -2411,7 +2467,8 @@
         "native",
         "problemsolvers"
       ],
-      "dd": "https://calmatters.digitaldemocracy.org/legislators/darshana-patel-p-116680"
+      "dd": "https://calmatters.digitaldemocracy.org/legislators/darshana-patel-p-116680",
+      "cl": "https://capitollens.org/california/legislators/darsh-patel/"
     },
     {
       "d": 77,
@@ -2440,7 +2497,8 @@
       "caucuses": [
         "women"
       ],
-      "dd": "https://calmatters.digitaldemocracy.org/legislators/tasha-boerner-horvath-p-99624"
+      "dd": "https://calmatters.digitaldemocracy.org/legislators/tasha-boerner-horvath-p-99624",
+      "cl": "https://capitollens.org/california/legislators/tasha-boerner/"
     },
     {
       "d": 78,
@@ -2477,7 +2535,8 @@
         "native",
         "progressive"
       ],
-      "dd": "https://calmatters.digitaldemocracy.org/legislators/christopher-ward-p-19506"
+      "dd": "https://calmatters.digitaldemocracy.org/legislators/christopher-ward-p-19506",
+      "cl": "https://capitollens.org/california/legislators/chris-ward/"
     },
     {
       "d": 79,
@@ -2510,7 +2569,8 @@
         "native",
         "progressive"
       ],
-      "dd": "https://calmatters.digitaldemocracy.org/legislators/lashae-sharp-collins-p-116681"
+      "dd": "https://calmatters.digitaldemocracy.org/legislators/lashae-sharp-collins-p-116681",
+      "cl": "https://capitollens.org/california/legislators/lashae-sharp-collins/"
     },
     {
       "d": 80,
@@ -2548,7 +2608,8 @@
         "native",
         "problemsolvers"
       ],
-      "dd": "https://calmatters.digitaldemocracy.org/legislators/david-alvarez-p-51128"
+      "dd": "https://calmatters.digitaldemocracy.org/legislators/david-alvarez-p-51128",
+      "cl": "https://capitollens.org/california/legislators/david-alvarez/"
     }
   ]
 }

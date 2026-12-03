@@ -270,6 +270,7 @@ button.org[aria-pressed=true] .orgmark{box-shadow:0 0 0 2px #fff}
   font-weight:700;text-decoration:none;color:var(--ink);background:transparent;line-height:1.25}
 .ddbtn:hover,.ddbtn:focus-visible{background:var(--ink);color:var(--panel)}
 @media (pointer:coarse){.ddbtn{min-height:44px}}
+.morelinks{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:4px}
 </style>
 </head>
 <body>
@@ -369,12 +370,15 @@ const CARD_ROWS = [
       return '<span class="endo' + (state.overlay === id ? " on" : "") + '"' + orgStyle(o) + ' title="' + escapeHtml(o.name) + '">' + orgMark(o) + escapeHtml(o.short || o.name) + "</span>"; }).join("") },
   { label: "Issues",   value: m => Array.isArray(m.issues) && m.issues.length
       ? '<ul class="bul">' + m.issues.map(x => "<li>" + escapeHtml(typeof x === "string" ? x : (x.name || x.title || "")) + "</li>").join("") + "</ul>" : "" },
-  // Learn more: links to the member's own CalMatters Digital Democracy profile (data.json "dd").
-  // Only members with a profile get the button; we link, we don't copy.
+  // Learn more: links to the member's own pages on outside resources (data.json "dd" and "cl").
+  // Only members with a page get a button; we link, we don't copy. New members get none yet.
   { label: "Learn more", value: m => {
-      if (!m.dd || m.isNew) return "";
-      return '<a class="ddbtn" href="' + escapeHtml(m.dd) + '" target="_blank" rel="noopener">Learn more on CalMatters Digital Democracy <span aria-hidden="true">↗</span></a>' +
-        '<br><small>Votes, bills and money. Opens their site in a new tab. Not affiliated with this map.</small>'; } }
+      if (m.isNew) return "";
+      const btn = (url, name) => '<a class="ddbtn" href="' + escapeHtml(url) + '" target="_blank" rel="noopener">' + name + ' <span aria-hidden="true">↗</span></a>';
+      const links = [m.dd && btn(m.dd, "CalMatters Digital Democracy"), m.cl && btn(m.cl, "Capitol Lens")].filter(Boolean);
+      if (!links.length) return "";
+      return '<div class="morelinks">' + links.join("") + '</div>' +
+        '<small>Voting records, bills and more on their own sites. Opens in a new tab. Not affiliated with this map.</small>'; } }
   // { label: "Website",    value: m => m.website ? '<a href="' + escapeHtml(m.website) + '" target="_blank" rel="noopener">Official site</a>' : "" },
 ];
 
