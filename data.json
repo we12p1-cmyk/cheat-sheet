@@ -19,7 +19,8 @@
     "Rosters checked Dec 2, 2026 still show the 2025–26 session, so new members aren't listed yet; add them as caucuses post 2027–28 rosters.",
     "To add information, add a new field to members here, then add a row for it in CARD_ROWS in index.html.",
     "dd: the member's own profile on CalMatters Digital Democracy (linked from the card's Learn more button). New members have none until their profile exists.",
-    "cl: the member's own page on Capitol Lens (voting record), also linked from Learn more. New members have none until their page exists."
+    "cl: the member's own page on Capitol Lens (voting record), also linked from Learn more. New members have none until their page exists.",
+    "education: schools with the degree and field when the member's own bio states them (BA, BS, JD, MPA...); a school alone means the degree isn't stated."
   ],
   "_progress": [
     "Dec 1, 2026: 59 of 60 returning members have an official bio; district 48 (Rubio) still needs one.",
@@ -193,7 +194,12 @@
         "native"
       ],
       "dd": "https://calmatters.digitaldemocracy.org/legislators/heather-hadwick-p-116669",
-      "cl": "https://capitollens.org/california/legislators/heather-hadwick/"
+      "cl": "https://capitollens.org/california/legislators/heather-hadwick/",
+      "education": [
+        "Shasta College",
+        "CSU Chico (agriculture science)",
+        "Master's in leadership and management"
+      ]
     },
     {
       "d": 2,
@@ -231,7 +237,11 @@
         "progressive"
       ],
       "dd": "https://calmatters.digitaldemocracy.org/legislators/chris-rogers-p-89132",
-      "cl": "https://capitollens.org/california/legislators/chris-rogers/"
+      "cl": "https://capitollens.org/california/legislators/chris-rogers/",
+      "education": [
+        "UC Santa Barbara",
+        "Sonoma State"
+      ]
     },
     {
       "d": 3,
@@ -317,7 +327,10 @@
         "cayimby"
       ],
       "dd": "https://calmatters.digitaldemocracy.org/legislators/joe-patterson-p-69443",
-      "cl": "https://capitollens.org/california/legislators/joe-patterson/"
+      "cl": "https://capitollens.org/california/legislators/joe-patterson/",
+      "education": [
+        "Sacramento State, BA in Government"
+      ]
     },
     {
       "d": 6,
@@ -409,7 +422,10 @@
         "cayimby"
       ],
       "dd": "https://calmatters.digitaldemocracy.org/legislators/david-tangipa-p-116683",
-      "cl": "https://capitollens.org/california/legislators/david-tangipa/"
+      "cl": "https://capitollens.org/california/legislators/david-tangipa/",
+      "education": [
+        "Fresno State, bachelor's in political science and criminology; MBA"
+      ]
     },
     {
       "d": 9,
@@ -483,7 +499,10 @@
         "native"
       ],
       "dd": "https://calmatters.digitaldemocracy.org/legislators/stephanie-nguyen-p-56724",
-      "cl": "https://capitollens.org/california/legislators/stephanie-nguyen/"
+      "cl": "https://capitollens.org/california/legislators/stephanie-nguyen/",
+      "education": [
+        "Sacramento State"
+      ]
     },
     {
       "d": 11,
@@ -531,7 +550,10 @@
         "native"
       ],
       "dd": "https://calmatters.digitaldemocracy.org/legislators/lori-wilson-p-99657",
-      "cl": "https://capitollens.org/california/legislators/lori-wilson/"
+      "cl": "https://capitollens.org/california/legislators/lori-wilson/",
+      "education": [
+        "Sacramento State, BS in Business Administration (Accountancy)"
+      ]
     },
     {
       "d": 12,
@@ -677,7 +699,11 @@
         "progressive"
       ],
       "dd": "https://calmatters.digitaldemocracy.org/legislators/rebecca-bauer-kahan-p-99247",
-      "cl": "https://capitollens.org/california/legislators/rebecca-bauer-kahan/"
+      "cl": "https://capitollens.org/california/legislators/rebecca-bauer-kahan/",
+      "education": [
+        "University of Pennsylvania",
+        "Georgetown Law"
+      ]
     },
     {
       "d": 17,
@@ -713,7 +739,11 @@
         "progressive"
       ],
       "dd": "https://calmatters.digitaldemocracy.org/legislators/matt-haney-p-99656",
-      "cl": "https://capitollens.org/california/legislators/matt-haney/"
+      "cl": "https://capitollens.org/california/legislators/matt-haney/",
+      "education": [
+        "UC Berkeley, BA",
+        "Stanford, MA and JD"
+      ]
     },
     {
       "d": 18,
@@ -755,7 +785,11 @@
         "progressive"
       ],
       "dd": "https://calmatters.digitaldemocracy.org/legislators/mia-bonta-p-99625",
-      "cl": "https://capitollens.org/california/legislators/mia-bonta/"
+      "cl": "https://capitollens.org/california/legislators/mia-bonta/",
+      "education": [
+        "Yale, BA and JD",
+        "Harvard, EdM"
+      ]
     },
     {
       "d": 19,
@@ -909,7 +943,11 @@
         "progressive"
       ],
       "dd": "https://calmatters.digitaldemocracy.org/legislators/marc-berman-p-41882",
-      "cl": "https://capitollens.org/california/legislators/marc-berman/"
+      "cl": "https://capitollens.org/california/legislators/marc-berman/",
+      "education": [
+        "Georgetown, BA",
+        "USC law school"
+      ]
     },
     {
       "d": 24,
@@ -942,7 +980,10 @@
         "progressive"
       ],
       "dd": "https://calmatters.digitaldemocracy.org/legislators/alex-lee-p-96831",
-      "cl": "https://capitollens.org/california/legislators/alex-lee/"
+      "cl": "https://capitollens.org/california/legislators/alex-lee/",
+      "education": [
+        "UC Davis"
+      ]
     },
     {
       "d": 25,
@@ -980,7 +1021,11 @@
         "progressive"
       ],
       "dd": "https://calmatters.digitaldemocracy.org/legislators/ash-kalra-p-41876",
-      "cl": "https://capitollens.org/california/legislators/ash-kalra/"
+      "cl": "https://capitollens.org/california/legislators/ash-kalra/",
+      "education": [
+        "UC Santa Barbara",
+        "Georgetown Law"
+      ]
     },
     {
       "d": 26,
@@ -1021,7 +1066,12 @@
         "problemsolvers"
       ],
       "dd": "https://calmatters.digitaldemocracy.org/legislators/patrick-ahrens-p-40806",
-      "cl": "https://capitollens.org/california/legislators/patrick-ahrens/"
+      "cl": "https://capitollens.org/california/legislators/patrick-ahrens/",
+      "education": [
+        "De Anza College",
+        "UCLA",
+        "San José State, MPA"
+      ]
     },
     {
       "d": 27,
@@ -1074,7 +1124,10 @@
         "centralcoast"
       ],
       "dd": "https://calmatters.digitaldemocracy.org/legislators/gail-pellerin-p-85076",
-      "cl": "https://capitollens.org/california/legislators/gail-pellerin/"
+      "cl": "https://capitollens.org/california/legislators/gail-pellerin/",
+      "education": [
+        "Cal Poly San Luis Obispo, BS in Journalism"
+      ]
     },
     {
       "d": 29,
@@ -1114,7 +1167,11 @@
         "centralcoast"
       ],
       "dd": "https://calmatters.digitaldemocracy.org/legislators/robert-rivas-p-99252",
-      "cl": "https://capitollens.org/california/legislators/robert-rivas/"
+      "cl": "https://capitollens.org/california/legislators/robert-rivas/",
+      "education": [
+        "Sacramento State, BA in Government",
+        "San José State, MPA"
+      ]
     },
     {
       "d": 30,
@@ -1329,7 +1386,12 @@
         "problemsolvers"
       ],
       "dd": "https://calmatters.digitaldemocracy.org/legislators/juan-carrillo-p-99631",
-      "cl": "https://capitollens.org/california/legislators/juan-carrillo/"
+      "cl": "https://capitollens.org/california/legislators/juan-carrillo/",
+      "education": [
+        "College of the Desert",
+        "Cal Poly Pomona",
+        "CSUN, MPA"
+      ]
     },
     {
       "d": 40,
@@ -1403,7 +1465,12 @@
         "native"
       ],
       "dd": "https://calmatters.digitaldemocracy.org/legislators/john-harabedian-p-116673",
-      "cl": "https://capitollens.org/california/legislators/john-harabedian/"
+      "cl": "https://capitollens.org/california/legislators/john-harabedian/",
+      "education": [
+        "Yale, BA",
+        "Oxford, master's in comparative social policy",
+        "Stanford, law degree"
+      ]
     },
     {
       "d": 42,
@@ -1454,7 +1521,11 @@
         "progressive"
       ],
       "dd": "https://calmatters.digitaldemocracy.org/legislators/celeste-rodriguez-p-116674",
-      "cl": "https://capitollens.org/california/legislators/celeste-rodriguez/"
+      "cl": "https://capitollens.org/california/legislators/celeste-rodriguez/",
+      "education": [
+        "LA Mission College",
+        "San Diego State (economics)"
+      ]
     },
     {
       "d": 44,
@@ -1572,7 +1643,11 @@
         "centralcoast"
       ],
       "dd": "https://calmatters.digitaldemocracy.org/legislators/jesse-gabriel-p-95387",
-      "cl": "https://capitollens.org/california/legislators/jesse-gabriel/"
+      "cl": "https://capitollens.org/california/legislators/jesse-gabriel/",
+      "education": [
+        "UC Berkeley",
+        "Harvard Law"
+      ]
     },
     {
       "d": 47,
@@ -1646,7 +1721,11 @@
         "progressive"
       ],
       "dd": "https://calmatters.digitaldemocracy.org/legislators/mike-fong-p-99658",
-      "cl": "https://capitollens.org/california/legislators/mike-fong/"
+      "cl": "https://capitollens.org/california/legislators/mike-fong/",
+      "education": [
+        "UCLA",
+        "CSUN, MPA"
+      ]
     },
     {
       "d": 50,
@@ -1686,7 +1765,11 @@
         "progressive"
       ],
       "dd": "https://calmatters.digitaldemocracy.org/legislators/robert-garcia-p-48642",
-      "cl": "https://capitollens.org/california/legislators/robert-garcia/"
+      "cl": "https://capitollens.org/california/legislators/robert-garcia/",
+      "education": [
+        "UCLA (biology)",
+        "USC (public policy)"
+      ]
     },
     {
       "d": 51,
@@ -1725,7 +1808,11 @@
         "progressive"
       ],
       "dd": "https://calmatters.digitaldemocracy.org/legislators/rick-chavez-zbur-p-99632",
-      "cl": "https://capitollens.org/california/legislators/rick-zbur/"
+      "cl": "https://capitollens.org/california/legislators/rick-zbur/",
+      "education": [
+        "Yale College",
+        "Harvard Law"
+      ]
     },
     {
       "d": 52,
@@ -1762,7 +1849,10 @@
         "native"
       ],
       "dd": "https://calmatters.digitaldemocracy.org/legislators/jessica-caloza-p-116676",
-      "cl": "https://capitollens.org/california/legislators/jessica-caloza/"
+      "cl": "https://capitollens.org/california/legislators/jessica-caloza/",
+      "education": [
+        "UC San Diego"
+      ]
     },
     {
       "d": 53,
@@ -1879,7 +1969,10 @@
         "progressive"
       ],
       "dd": "https://calmatters.digitaldemocracy.org/legislators/isaac-bryan-p-99643",
-      "cl": "https://capitollens.org/california/legislators/isaac-bryan/"
+      "cl": "https://capitollens.org/california/legislators/isaac-bryan/",
+      "education": [
+        "UCLA"
+      ]
     },
     {
       "d": 56,
@@ -1914,7 +2007,10 @@
         "native"
       ],
       "dd": "https://calmatters.digitaldemocracy.org/legislators/lisa-calderon-p-99629",
-      "cl": "https://capitollens.org/california/legislators/lisa-calderon/"
+      "cl": "https://capitollens.org/california/legislators/lisa-calderon/",
+      "education": [
+        "Sacramento State"
+      ]
     },
     {
       "d": 57,
@@ -1954,7 +2050,11 @@
         "progressive"
       ],
       "dd": "https://calmatters.digitaldemocracy.org/legislators/sade-elhawary-p-116679",
-      "cl": "https://capitollens.org/california/legislators/sade-elhawary/"
+      "cl": "https://capitollens.org/california/legislators/sade-elhawary/",
+      "education": [
+        "UCLA",
+        "Harvard Graduate School of Education"
+      ]
     },
     {
       "d": 58,
@@ -2009,7 +2109,11 @@
         "calabor"
       ],
       "dd": "https://calmatters.digitaldemocracy.org/legislators/phillip-chen-p-41871",
-      "cl": "https://capitollens.org/california/legislators/phillip-chen/"
+      "cl": "https://capitollens.org/california/legislators/phillip-chen/",
+      "education": [
+        "Cal State Fullerton, BA",
+        "USC, MPA and doctorate in educational psychology"
+      ]
     },
     {
       "d": 60,
@@ -2114,7 +2218,10 @@
         "problemsolvers"
       ],
       "dd": "https://calmatters.digitaldemocracy.org/legislators/jose-luis-solache-p-113495",
-      "cl": "https://capitollens.org/california/legislators/jose-solache/"
+      "cl": "https://capitollens.org/california/legislators/jose-solache/",
+      "education": [
+        "CSU Dominguez Hills"
+      ]
     },
     {
       "d": 63,
@@ -2308,7 +2415,10 @@
         "native"
       ],
       "dd": "https://calmatters.digitaldemocracy.org/legislators/kate-sanchez-p-99622",
-      "cl": "https://capitollens.org/california/legislators/kate-sanchez/"
+      "cl": "https://capitollens.org/california/legislators/kate-sanchez/",
+      "education": [
+        "Salve Regina University"
+      ]
     },
     {
       "d": 72,
@@ -2430,7 +2540,10 @@
         }
       ],
       "dd": "https://calmatters.digitaldemocracy.org/legislators/carl-demaio-p-95535",
-      "cl": "https://capitollens.org/california/legislators/carl-demaio/"
+      "cl": "https://capitollens.org/california/legislators/carl-demaio/",
+      "education": [
+        "Georgetown"
+      ]
     },
     {
       "d": 76,
@@ -2468,7 +2581,11 @@
         "problemsolvers"
       ],
       "dd": "https://calmatters.digitaldemocracy.org/legislators/darshana-patel-p-116680",
-      "cl": "https://capitollens.org/california/legislators/darsh-patel/"
+      "cl": "https://capitollens.org/california/legislators/darsh-patel/",
+      "education": [
+        "Occidental College, BA",
+        "UC Irvine, PhD"
+      ]
     },
     {
       "d": 77,
@@ -2536,7 +2653,11 @@
         "progressive"
       ],
       "dd": "https://calmatters.digitaldemocracy.org/legislators/christopher-ward-p-19506",
-      "cl": "https://capitollens.org/california/legislators/chris-ward/"
+      "cl": "https://capitollens.org/california/legislators/chris-ward/",
+      "education": [
+        "Harvard",
+        "Johns Hopkins"
+      ]
     },
     {
       "d": 79,
@@ -2570,7 +2691,10 @@
         "progressive"
       ],
       "dd": "https://calmatters.digitaldemocracy.org/legislators/lashae-sharp-collins-p-116681",
-      "cl": "https://capitollens.org/california/legislators/lashae-sharp-collins/"
+      "cl": "https://capitollens.org/california/legislators/lashae-sharp-collins/",
+      "education": [
+        "San Diego State, degrees including an EdD"
+      ]
     },
     {
       "d": 80,
@@ -2609,7 +2733,10 @@
         "problemsolvers"
       ],
       "dd": "https://calmatters.digitaldemocracy.org/legislators/david-alvarez-p-51128",
-      "cl": "https://capitollens.org/california/legislators/david-alvarez/"
+      "cl": "https://capitollens.org/california/legislators/david-alvarez/",
+      "education": [
+        "San Diego State"
+      ]
     }
   ]
 }

@@ -1963,7 +1963,7 @@ function printSheet(d, work) {
   const hoods = neighborhoodList(d);
   const bio = (p.bio || []).map(b => "<li>" + escapeHtml(b) + "</li>").join("");
   const bg = (m.background || []).map(escapeHtml).join(", ");
-  const schools = (m.schools || []).map(escapeHtml).join(", ");
+  const schools = (m.education && m.education.length ? m.education : (m.schools || [])).map(escapeHtml).join("; ");
   const today = new Date().toLocaleDateString("en-US", { month: "short", day: "numeric", year: "numeric" });
   const sec = (title, body) => body ? '<div class="ps-sec"><h3>' + title + "</h3>" + body + "</div>" : "";
   $("printsheet").innerHTML =
@@ -1984,7 +1984,7 @@ function printSheet(d, work) {
       "</div>" +
       sec("Background", (bio ? '<ul>' + bio + "</ul>" : "") +
         (bg ? "<p><b>Prior roles:</b> " + bg + "</p>" : "") +
-        (schools ? "<p><b>Schools:</b> " + schools + "</p>" : "") ||
+        (schools ? "<p><b>Education:</b> " + schools + "</p>" : "") ||
         "<p>" + (m.isNew ? "New member: official biography not posted yet." : "No official biography on file.") + "</p>") +
       '<div class="ps-work">' +
         '<div class="ps-field wide"><span>Bill / topic</span><b>' + escapeHtml(work.bill || "") + "</b></div>" +
