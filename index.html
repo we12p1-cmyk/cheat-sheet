@@ -285,6 +285,37 @@ button.org[aria-pressed=true] .orgmark{box-shadow:0 0 0 2px #fff}
 .ybabout summary{font-weight:700;cursor:pointer;min-height:28px}
 .ybabout .bul{margin:6px 0 4px;padding-left:20px}
 .ybabout .bul li{margin:3px 0}
+
+/* Printable one-pager */
+#printsheet{display:none}
+@media print{
+  @page{size:letter;margin:0.5in}
+  body.printing > *:not(#printsheet){display:none !important}
+  body.printing{overflow:visible !important;background:#fff}
+  body.printing #printsheet{display:block}
+}
+.ps-page{width:7.5in;min-height:10in;display:flex;flex-direction:column;color:#111a27;background:#fff;font-size:11pt;line-height:1.35;
+  -webkit-print-color-adjust:exact;print-color-adjust:exact}
+.ps-head{display:flex;gap:16px;align-items:center;border-bottom:2px solid #111a27;padding-bottom:10px;margin-bottom:10px}
+.ps-face{position:relative;width:1.1in;height:1.1in;border-radius:50%;overflow:hidden;flex:none;display:flex;align-items:center;justify-content:center;
+  font-weight:700;font-size:22pt;color:#fff;background:#6b7483}
+.ps-face.D{background:#1253e0}.ps-face.R{background:#dd2218}
+.ps-face img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.ps-name{font-size:22pt;font-weight:700;line-height:1.1}
+.ps-sub{font-size:11.5pt;color:#465063;margin-top:2px}
+.ps-cols{display:flex;gap:14px;align-items:flex-start}
+.ps-map{flex:0 0 3.6in;border:1px solid #c9d0da;border-radius:6px;overflow:hidden;line-height:0}
+.ps-side{flex:1;min-width:0}
+.ps-sec{margin:0 0 8px;break-inside:avoid}
+.ps-sec h3,.ps-notes h3{font-size:9.5pt;letter-spacing:.06em;text-transform:uppercase;color:#465063;margin:0 0 3px}
+.ps-sec p{margin:0 0 3px}
+.ps-sec ul{margin:0 0 4px;padding-left:18px}
+.ps-small{font-size:10pt}
+.ps-cols + .ps-sec{margin-top:8px}
+.ps-notes{flex:1 1 0;display:flex;flex-direction:column;min-height:1.6in;margin-top:4px}
+.ps-lines{flex:1 1 0;min-height:0;overflow:hidden}
+.ps-lines div{height:0.32in;border-bottom:1px solid #b9c1cc}
+.ps-foot{font-size:8.5pt;color:#6b7483;border-top:1px solid #c9d0da;padding-top:5px;margin-top:6px}
 </style>
 </head>
 <body>
@@ -1255,7 +1286,7 @@ function renderCard(d) {
       "</div>" +
     "</div>" +
     "<dl>" + rows.map(([k, v]) => "<dt>" + escapeHtml(k) + "</dt><dd>" + v + "</dd>").join("") + "</dl>" +
-    (docked ? '<div class="actions"><button type="button" data-action="reset">Show all of California</button></div>'
+    (docked ? '<div class="actions"><button type="button" data-action="print">Print one-pager</button><button type="button" data-action="reset">Show all of California</button></div>'
             : '<p class="hint">Click the district to keep this card open and use its links. Click it again to close.</p>');
   placeCard();
 }
@@ -1293,6 +1324,7 @@ $("card").addEventListener("click", e => {
   if (e.target.closest('[data-action="reset"]')) clearSelection();
   else if (e.target.closest('[data-action="close"]')) clearSelection({ zoomOut: false });
   else if (e.target.closest('[data-action="yearbook"]')) openYearbook(state.selected);
+  else if (e.target.closest('[data-action="print"]')) printSheet(state.selected);
 });
 document.addEventListener("keydown", e => { if (e.key === "Escape" && $("yb").hidden && state.selected != null && document.activeElement !== input) clearSelection({ zoomOut: false }); });
 
@@ -1527,7 +1559,8 @@ function openYearbook(d, fromTrail) {
     (learnMoreHtml(m) ? '<div class="ybmore"><span class="lbl2">Learn more</span>' + learnMoreHtml(m) + "</div>" : "") +
     (aboutHtml(m) ? '<details class="ybabout" open><summary>About ' + escapeHtml(m.name.split(" ")[0]) + "</summary>" + aboutHtml(m) + "</details>" : "") +
     '<div class="ybbar">' + (back ? '<button type="button" data-ybback>&larr; Back to ' + escapeHtml(back.name) + "</button>" : "") +
-      '<button type="button" data-ybmap="' + m.d + '">Show on map</button></div>';
+      '<button type="button" data-ybmap="' + m.d + '">Show on map</button>' +
+      '<button type="button" data-ybprint="' + m.d + '">Print one-pager</button></div>';
   if (mine.length) {
     const count = c => others.filter(o => (o.caucuses || []).includes(c.id)).length;
     html += '<div class="ybcats" role="group" aria-label="Filter by caucus"><span class="lbl2">Caucuses</span>' +
@@ -1612,6 +1645,8 @@ yb.addEventListener("click", e => {
   if (e.target === yb || e.target.closest("#ybclose")) { closeYearbook(); return; }
   const cat = e.target.closest("[data-ybcat]");
   if (cat) { showYbCat(cat.dataset.ybcat); return; }
+  const printBtn = e.target.closest("[data-ybprint]");
+  if (printBtn) { printSheet(+printBtn.dataset.ybprint); return; }
   const card = e.target.closest("[data-yb]"), back = e.target.closest("[data-ybback]"), mapBtn = e.target.closest("[data-ybmap]");
   if (card) openYearbook(+card.dataset.yb);
   else if (back) openYearbook(ybTrail.pop(), true);
@@ -1805,9 +1840,95 @@ function drawTally() {
   }
 })();
 
+
+/* ---------- Printable one-pager (letter size) ---------- */
+// Draws the district outline, its neighbors and its main cities as an SVG, from the boundaries already loaded.
+function districtMapSvg(d, W, H) {
+  const me = state.districts.find(x => x.d === d); if (!me) return "";
+  const frame = me.polys.filter(p => !isIsland(p)); const fp = frame.length ? frame : me.polys;
+  let w = 180, s = 90, e = -180, n = -90;
+  fp.forEach(p => p[0].forEach(([x, y]) => { if (x < w) w = x; if (x > e) e = x; if (y < s) s = y; if (y > n) n = y; }));
+  const padX = (e - w) * 0.12 + 0.01, padY = (n - s) * 0.12 + 0.01; w -= padX; e += padX; s -= padY; n += padY;
+  const k = Math.cos(((s + n) / 2) * Math.PI / 180);
+  let sx = W / ((e - w) * k), sy = H / (n - s); const sc = Math.min(sx, sy);
+  const ox = (W - (e - w) * k * sc) / 2, oy = (H - (n - s) * sc) / 2;
+  const P = ([x, y]) => (ox + (x - w) * k * sc).toFixed(1) + "," + (oy + (n - y) * sc).toFixed(1);
+  const path = polys => polys.map(p => p.map(r => "M" + r.map(P).join("L") + "Z").join("")).join("");
+  const near = state.districts.filter(x => x.d !== d && !(x.bbox[0] > e || x.bbox[2] < w || x.bbox[1] > n || x.bbox[3] < s));
+  const m = byDistrict.get(d), fill = m ? COLORS[m.party] : "#888";
+  let out = '<svg viewBox="0 0 ' + W + " " + H + '" width="100%" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Map of District ' + d + '">' +
+    '<rect width="' + W + '" height="' + H + '" fill="#eef3f8"/><g>';
+  near.forEach(x => { out += '<path d="' + path(x.polys) + '" fill="#e2e6ec" stroke="#9aa3b0" stroke-width="0.8"/>'; });
+  out += '<path d="' + path(me.polys) + '" fill="' + fill + '" fill-opacity="0.22" stroke="#111a27" stroke-width="2.2" stroke-linejoin="round"/></g>';
+  // neighbor numbers, at their label spot when it is inside the frame
+  districtLabels.forEach(l => {
+    if (l.d === d) return;
+    const sp = l.spots.find(p => p.lng > w && p.lng < e && p.lat > s && p.lat < n); if (!sp) return;
+    const [x, y] = P([sp.lng, sp.lat]).split(",");
+    out += '<text x="' + x + '" y="' + y + '" font-size="10" fill="#6b7483" text-anchor="middle" font-weight="700">' + l.d + "</text>";
+  });
+  // main cities: the biggest ones whose label point is inside this district
+  const names = new Set((state.citiesByD.get(d) || []).map(c => c.name));
+  const placed = [];
+  cityLabels.filter(c => names.has(c.name) && me.polys.some(p => inPolygon(c.latlng.lng, c.latlng.lat, p)))
+    .slice(0, 10).forEach(c => {
+      const [x, y] = P([c.latlng.lng, c.latlng.lat]).split(",").map(Number);
+      const tw = c.name.length * 5.6 + 8;
+      if (placed.some(b => Math.abs(b.x - x) < (b.w + tw) / 2 && Math.abs(b.y - y) < 13)) return;
+      placed.push({ x, y, w: tw });
+      out += '<circle cx="' + x + '" cy="' + y + '" r="2.6" fill="#111a27"/>' +
+        '<text x="' + (x + 5) + '" y="' + (y + 3.5) + '" font-size="10.5" fill="#111a27" paint-order="stroke" stroke="#fff" stroke-width="3" stroke-linejoin="round">' + escapeHtml(c.name) + "</text>";
+    });
+  return out + "</svg>";
+}
+
+function printSheet(d) {
+  const m = byDistrict.get(d); if (!m) return;
+  const p = PROFILES[d] || {};
+  const photo = photoFor(m);
+  const cities = state.citiesReady ? (state.citiesByD.get(d) || []).map(c => escapeHtml(c.name) + (c.share < 0.95 ? " (part)" : "")).join(", ") : "";
+  const hoods = neighborhoodList(d);
+  const bio = (p.bio || []).map(b => "<li>" + escapeHtml(b) + "</li>").join("");
+  const bg = (m.background || []).map(escapeHtml).join(", ");
+  const schools = (m.schools || []).map(escapeHtml).join(", ");
+  const today = new Date().toLocaleDateString("en-US", { month: "short", day: "numeric", year: "numeric" });
+  const sec = (title, body) => body ? '<div class="ps-sec"><h3>' + title + "</h3>" + body + "</div>" : "";
+  $("printsheet").innerHTML =
+    '<div class="ps-page">' +
+      '<header class="ps-head">' +
+        '<div class="ps-face ' + m.party + '">' + escapeHtml(initials(m.name)) +
+          (photo ? '<img src="' + escapeHtml(photo) + '" alt="" referrerpolicy="no-referrer" onerror="this.remove()">' : "") + "</div>" +
+        '<div><div class="ps-name">' + escapeHtml(m.name) + "</div>" +
+          '<div class="ps-sub">Assembly District ' + d + " · " + PARTY[m.party] + (m.isNew ? " · New member, takes office Dec 7, 2026" : "") + "</div></div>" +
+      "</header>" +
+      '<div class="ps-cols">' +
+        '<div class="ps-map">' + districtMapSvg(d, 340, 260) + "</div>" +
+        '<div class="ps-side">' +
+          sec("Counties", escapeHtml(m.counties || "")) +
+          sec("Cities", cities ? '<p class="ps-small">' + cities + "</p>" : "") +
+          sec("Neighborhoods", hoods ? '<p class="ps-small">' + hoods + "</p>" : "") +
+        "</div>" +
+      "</div>" +
+      sec("Background", (bio ? '<ul>' + bio + "</ul>" : "") +
+        (bg ? "<p><b>Prior roles:</b> " + bg + "</p>" : "") +
+        (schools ? "<p><b>Schools:</b> " + schools + "</p>" : "") ||
+        "<p>" + (m.isNew ? "New member: official biography not posted yet." : "No official biography on file.") + "</p>") +
+      '<div class="ps-notes"><h3>Meeting notes</h3><div class="ps-lines">' + "<div></div>".repeat(30) + "</div></div>" +
+      '<footer class="ps-foot">Printed ' + today + " · Sources: official Assembly biographies; district and city boundaries from the State of California and U.S. Census; neighborhoods from LA County. Check for updates before relying on it.</footer>" +
+    "</div>";
+  document.body.classList.add("printing");
+  const go = () => { window.print(); };
+  const img = $("printsheet").querySelector("img");
+  if (img && !img.complete) { let done = false; const fire = () => { if (!done) { done = true; go(); } };
+    img.addEventListener("load", fire); img.addEventListener("error", fire); setTimeout(fire, 1500); }
+  else setTimeout(go, 50);
+}
+window.addEventListener("afterprint", () => document.body.classList.remove("printing"));
+
 // Installed-app support: register the service worker (offline copy). Harmless if unsupported.
 if ("serviceWorker" in navigator && location.protocol === "https:")
   window.addEventListener("load", () => navigator.serviceWorker.register("sw.js").catch(() => {}));
 </script>
+<div id="printsheet" aria-hidden="true"></div>
 </body>
 </html>
