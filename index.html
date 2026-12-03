@@ -271,6 +271,12 @@ button.org[aria-pressed=true] .orgmark{box-shadow:0 0 0 2px #fff}
 .ddbtn:hover,.ddbtn:focus-visible{background:var(--ink);color:var(--panel)}
 @media (pointer:coarse){.ddbtn{min-height:44px}}
 .morelinks{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:4px}
+.ybmore{margin:10px 0 4px}
+.ybmore .lbl2{display:block;margin-bottom:6px;font-size:.82rem;font-weight:700;letter-spacing:.05em;text-transform:uppercase;color:var(--muted)}
+.ybabout{margin:10px 0 6px;padding:10px 14px;border:1px solid var(--line);border-radius:10px;background:var(--bg)}
+.ybabout summary{font-weight:700;cursor:pointer;min-height:28px}
+.ybabout .bul{margin:6px 0 4px;padding-left:20px}
+.ybabout .bul li{margin:3px 0}
 </style>
 </head>
 <body>
@@ -347,16 +353,30 @@ let NEW_MEMBER_PHOTOS_FROM = "2026-12-14";
 // data.json (for example  "website": "https://...")
 // and add a row here. Rows with an empty value are skipped.
 const link = (url, text) => '<a href="' + escapeHtml(url) + '" target="_blank" rel="noopener">' + escapeHtml(text) + "</a>";
+// Bio bullets (official site, then campaign site, each with its source). Used by the card and the yearbook.
+function aboutHtml(m) {
+  const p = PROFILES[m.d]; if (!p) return "";
+  let out = "";
+  if (p.bio && p.bio.length)
+    out += '<ul class="bul">' + p.bio.map(b => "<li>" + escapeHtml(b) + "</li>").join("") + '</ul><small>Source: ' + link(p.source, "official biography") + "</small>";
+  if (p.campaignBio && p.campaignBio.length)
+    out += (out ? '<ul class="bul camp">' : '<ul class="bul">') + p.campaignBio.map(b => "<li>" + escapeHtml(b) + ' <small class="tag">(campaign site)</small></li>').join("") +
+           '</ul><small>Source: ' + link(p.campaignSource || p.campaign, "campaign website") + "</small>";
+  return out;
+}
+// Learn more: one button per outside resource that has the member's own page (data.json "dd", "cl").
+// We link, we don't copy. New members get none until those sites add them.
+function learnMoreHtml(m) {
+  if (m.isNew) return "";
+  const btn = (url, name) => '<a class="ddbtn" href="' + escapeHtml(url) + '" target="_blank" rel="noopener">' + name + ' <span aria-hidden="true">↗</span></a>';
+  const links = [m.dd && btn(m.dd, "CalMatters Digital Democracy"), m.cl && btn(m.cl, "Capitol Lens")].filter(Boolean);
+  if (!links.length) return "";
+  return '<div class="morelinks">' + links.join("") + '</div>' +
+    '<small>Voting records, bills and more on their own sites. Opens in a new tab. Not affiliated with this map.</small>';
+}
+
 const CARD_ROWS = [
-  { label: "About",    value: m => {
-      const p = PROFILES[m.d]; if (!p) return "";
-      let out = "";
-      if (p.bio && p.bio.length)
-        out += '<ul class="bul">' + p.bio.map(b => "<li>" + escapeHtml(b) + "</li>").join("") + '</ul><small>Source: ' + link(p.source, "official biography") + "</small>";
-      if (p.campaignBio && p.campaignBio.length)
-        out += (out ? '<ul class="bul camp">' : '<ul class="bul">') + p.campaignBio.map(b => "<li>" + escapeHtml(b) + ' <small class="tag">(campaign site)</small></li>').join("") +
-               '</ul><small>Source: ' + link(p.campaignSource || p.campaign, "campaign website") + "</small>";
-      return out; } },
+  { label: "About",    value: m => aboutHtml(m) },
   { label: "Veteran",  value: m => { const p = PROFILES[m.d]; return p && p.veteran ? escapeHtml(p.veteran) : ""; } },
   { label: "Cities",   value: (m, cities) => cities },
   { label: "Neighborhoods", value: m => neighborhoodList(m.d) },
@@ -370,15 +390,7 @@ const CARD_ROWS = [
       return '<span class="endo' + (state.overlay === id ? " on" : "") + '"' + orgStyle(o) + ' title="' + escapeHtml(o.name) + '">' + orgMark(o) + escapeHtml(o.short || o.name) + "</span>"; }).join("") },
   { label: "Issues",   value: m => Array.isArray(m.issues) && m.issues.length
       ? '<ul class="bul">' + m.issues.map(x => "<li>" + escapeHtml(typeof x === "string" ? x : (x.name || x.title || "")) + "</li>").join("") + "</ul>" : "" },
-  // Learn more: links to the member's own pages on outside resources (data.json "dd" and "cl").
-  // Only members with a page get a button; we link, we don't copy. New members get none yet.
-  { label: "Learn more", value: m => {
-      if (m.isNew) return "";
-      const btn = (url, name) => '<a class="ddbtn" href="' + escapeHtml(url) + '" target="_blank" rel="noopener">' + name + ' <span aria-hidden="true">↗</span></a>';
-      const links = [m.dd && btn(m.dd, "CalMatters Digital Democracy"), m.cl && btn(m.cl, "Capitol Lens")].filter(Boolean);
-      if (!links.length) return "";
-      return '<div class="morelinks">' + links.join("") + '</div>' +
-        '<small>Voting records, bills and more on their own sites. Opens in a new tab. Not affiliated with this map.</small>'; } }
+  { label: "Learn more", value: m => learnMoreHtml(m) }
   // { label: "Website",    value: m => m.website ? '<a href="' + escapeHtml(m.website) + '" target="_blank" rel="noopener">Official site</a>' : "" },
 ];
 
@@ -1504,6 +1516,8 @@ function openYearbook(d, fromTrail) {
       '<div class="sub">District ' + m.d + " · " + PARTY[m.party] + " · " + escapeHtml(m.counties) + (m.isNew ? " · New member" : "") + "</div>" +
       '<div class="sub">' + (mine.length ? "In " + mine.length + " caucus" + (mine.length > 1 ? "es" : "") + " · connected to " + closest.length + " colleagues" : "") + "</div>" +
     "</div></div>" +
+    (learnMoreHtml(m) ? '<div class="ybmore"><span class="lbl2">Learn more</span>' + learnMoreHtml(m) + "</div>" : "") +
+    (aboutHtml(m) ? '<details class="ybabout" open><summary>About ' + escapeHtml(m.name.split(" ")[0]) + "</summary>" + aboutHtml(m) + "</details>" : "") +
     '<div class="ybbar">' + (back ? '<button type="button" data-ybback>&larr; Back to ' + escapeHtml(back.name) + "</button>" : "") +
       '<button type="button" data-ybmap="' + m.d + '">Show on map</button></div>';
   if (mine.length) {
