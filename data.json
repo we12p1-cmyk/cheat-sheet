@@ -17,7 +17,8 @@
     "caucuses: legislative caucuses, each with id, name, short, source (the caucus's own member list) and asOf.",
     "A member's caucuses lists caucus ids. Taken only from each caucus's published roster, matching name AND district.",
     "Rosters checked Dec 2, 2026 still show the 2025–26 session, so new members aren't listed yet; add them as caucuses post 2027–28 rosters.",
-    "To add information, add a new field to members here, then add a row for it in CARD_ROWS in index.html."
+    "To add information, add a new field to members here, then add a row for it in CARD_ROWS in index.html.",
+    "dd: the member's own profile on CalMatters Digital Democracy (linked from the card's Learn more button). New members have none until their profile exists."
   ],
   "_progress": [
     "Dec 1, 2026: 59 of 60 returning members have an official bio; district 48 (Rubio) still needs one.",
@@ -189,7 +190,8 @@
       "caucuses": [
         "women",
         "native"
-      ]
+      ],
+      "dd": "https://calmatters.digitaldemocracy.org/legislators/heather-hadwick-p-116669"
     },
     {
       "d": 2,
@@ -225,7 +227,8 @@
       "caucuses": [
         "native",
         "progressive"
-      ]
+      ],
+      "dd": "https://calmatters.digitaldemocracy.org/legislators/chris-rogers-p-89132"
     },
     {
       "d": 3,
@@ -270,7 +273,8 @@
         "latino",
         "women",
         "native"
-      ]
+      ],
+      "dd": "https://calmatters.digitaldemocracy.org/legislators/cecilia-aguiar-curry-p-42246"
     },
     {
       "d": 5,
@@ -307,7 +311,8 @@
       "campaignSource": "https://joepatterson.com/?p=146",
       "endorsedBy": [
         "cayimby"
-      ]
+      ],
+      "dd": "https://calmatters.digitaldemocracy.org/legislators/joe-patterson-p-69443"
     },
     {
       "d": 6,
@@ -344,7 +349,8 @@
         "women",
         "jewish",
         "native"
-      ]
+      ],
+      "dd": "https://calmatters.digitaldemocracy.org/legislators/maggy-krell-p-12421"
     },
     {
       "d": 7,
@@ -395,7 +401,8 @@
       "campaignSource": "https://tangipa.squarespace.com/",
       "endorsedBy": [
         "cayimby"
-      ]
+      ],
+      "dd": "https://calmatters.digitaldemocracy.org/legislators/david-tangipa-p-116683"
     },
     {
       "d": 9,
@@ -426,7 +433,8 @@
       ],
       "caucuses": [
         "problemsolvers"
-      ]
+      ],
+      "dd": "https://calmatters.digitaldemocracy.org/legislators/heath-flora-p-41870"
     },
     {
       "d": 10,
@@ -465,7 +473,8 @@
         "aapi",
         "women",
         "native"
-      ]
+      ],
+      "dd": "https://calmatters.digitaldemocracy.org/legislators/stephanie-nguyen-p-56724"
     },
     {
       "d": 11,
@@ -511,7 +520,8 @@
         "black",
         "women",
         "native"
-      ]
+      ],
+      "dd": "https://calmatters.digitaldemocracy.org/legislators/lori-wilson-p-99657"
     },
     {
       "d": 12,
@@ -551,7 +561,8 @@
         "black",
         "women",
         "problemsolvers"
-      ]
+      ],
+      "dd": "https://calmatters.digitaldemocracy.org/legislators/rhodesia-ransom-p-116670"
     },
     {
       "d": 14,
@@ -579,7 +590,8 @@
       "caucuses": [
         "women",
         "progressive"
-      ]
+      ],
+      "dd": "https://calmatters.digitaldemocracy.org/legislators/buffy-wicks-p-99255"
     },
     {
       "d": 15,
@@ -610,7 +622,8 @@
         "latino",
         "women",
         "problemsolvers"
-      ]
+      ],
+      "dd": "https://calmatters.digitaldemocracy.org/legislators/anamarie-avila-farias-p-109394"
     },
     {
       "d": 16,
@@ -649,7 +662,8 @@
         "jewish",
         "native",
         "progressive"
-      ]
+      ],
+      "dd": "https://calmatters.digitaldemocracy.org/legislators/rebecca-bauer-kahan-p-99247"
     },
     {
       "d": 17,
@@ -683,7 +697,8 @@
       "caucuses": [
         "jewish",
         "progressive"
-      ]
+      ],
+      "dd": "https://calmatters.digitaldemocracy.org/legislators/matt-haney-p-99656"
     },
     {
       "d": 18,
@@ -723,7 +738,8 @@
         "black",
         "women",
         "progressive"
-      ]
+      ],
+      "dd": "https://calmatters.digitaldemocracy.org/legislators/mia-bonta-p-99625"
     },
     {
       "d": 19,
@@ -751,7 +767,8 @@
       "caucuses": [
         "women",
         "progressive"
-      ]
+      ],
+      "dd": "https://calmatters.digitaldemocracy.org/legislators/catherine-stefani-p-116671"
     },
     {
       "d": 20,
@@ -779,7 +796,8 @@
         "latino",
         "women",
         "progressive"
-      ]
+      ],
+      "dd": "https://calmatters.digitaldemocracy.org/legislators/liz-ortega-p-99619"
     },
     {
       "d": 21,
@@ -806,7 +824,8 @@
       ],
       "caucuses": [
         "women"
-      ]
+      ],
+      "dd": "https://calmatters.digitaldemocracy.org/legislators/diane-papan-p-99626"
     },
     {
       "d": 22,
@@ -831,7 +850,8 @@
       ],
       "caucuses": [
         "problemsolvers"
-      ]
+      ],
+      "dd": "https://calmatters.digitaldemocracy.org/legislators/juan-alanis-p-99659"
     },
     {
       "d": 23,
@@ -867,7 +887,8 @@
         "jewish",
         "native",
         "progressive"
-      ]
+      ],
+      "dd": "https://calmatters.digitaldemocracy.org/legislators/marc-berman-p-41882"
     },
     {
       "d": 24,
@@ -898,7 +919,8 @@
         "lgbtq",
         "native",
         "progressive"
-      ]
+      ],
+      "dd": "https://calmatters.digitaldemocracy.org/legislators/alex-lee-p-96831"
     },
     {
       "d": 25,
@@ -934,7 +956,8 @@
         "aapi",
         "native",
         "progressive"
-      ]
+      ],
+      "dd": "https://calmatters.digitaldemocracy.org/legislators/ash-kalra-p-41876"
     },
     {
       "d": 26,
@@ -973,7 +996,8 @@
         "native",
         "progressive",
         "problemsolvers"
-      ]
+      ],
+      "dd": "https://calmatters.digitaldemocracy.org/legislators/patrick-ahrens-p-40806"
     },
     {
       "d": 27,
@@ -1024,7 +1048,8 @@
         "women",
         "jewish",
         "centralcoast"
-      ]
+      ],
+      "dd": "https://calmatters.digitaldemocracy.org/legislators/gail-pellerin-p-85076"
     },
     {
       "d": 29,
@@ -1062,7 +1087,8 @@
         "native",
         "progressive",
         "centralcoast"
-      ]
+      ],
+      "dd": "https://calmatters.digitaldemocracy.org/legislators/robert-rivas-p-99252"
     },
     {
       "d": 30,
@@ -1093,7 +1119,8 @@
         "native",
         "progressive",
         "centralcoast"
-      ]
+      ],
+      "dd": "https://calmatters.digitaldemocracy.org/legislators/dawn-addis-p-99641"
     },
     {
       "d": 31,
@@ -1202,7 +1229,8 @@
       "caucuses": [
         "progressive",
         "centralcoast"
-      ]
+      ],
+      "dd": "https://calmatters.digitaldemocracy.org/legislators/gregg-hart-p-99630"
     },
     {
       "d": 38,
@@ -1232,7 +1260,8 @@
         "native",
         "progressive",
         "centralcoast"
-      ]
+      ],
+      "dd": "https://calmatters.digitaldemocracy.org/legislators/steve-bennett-p-99620"
     },
     {
       "d": 39,
@@ -1269,7 +1298,8 @@
         "latino",
         "native",
         "problemsolvers"
-      ]
+      ],
+      "dd": "https://calmatters.digitaldemocracy.org/legislators/juan-carrillo-p-99631"
     },
     {
       "d": 40,
@@ -1300,7 +1330,8 @@
       "caucuses": [
         "women",
         "native"
-      ]
+      ],
+      "dd": "https://calmatters.digitaldemocracy.org/legislators/pilar-schiavo-p-4581"
     },
     {
       "d": 41,
@@ -1339,7 +1370,8 @@
       "caucuses": [
         "aapi",
         "native"
-      ]
+      ],
+      "dd": "https://calmatters.digitaldemocracy.org/legislators/john-harabedian-p-116673"
     },
     {
       "d": 42,
@@ -1388,7 +1420,8 @@
         "latino",
         "women",
         "progressive"
-      ]
+      ],
+      "dd": "https://calmatters.digitaldemocracy.org/legislators/celeste-rodriguez-p-116674"
     },
     {
       "d": 44,
@@ -1417,7 +1450,8 @@
       ],
       "caucuses": [
         "progressive"
-      ]
+      ],
+      "dd": "https://calmatters.digitaldemocracy.org/legislators/nick-schultz-p-116675"
     },
     {
       "d": 45,
@@ -1442,7 +1476,8 @@
       "caucuses": [
         "latino",
         "native"
-      ]
+      ],
+      "dd": "https://calmatters.digitaldemocracy.org/legislators/james-ramos-p-85181"
     },
     {
       "d": 46,
@@ -1500,7 +1535,8 @@
         "native",
         "progressive",
         "centralcoast"
-      ]
+      ],
+      "dd": "https://calmatters.digitaldemocracy.org/legislators/jesse-gabriel-p-95387"
     },
     {
       "d": 47,
@@ -1534,7 +1570,8 @@
         "women",
         "jewish",
         "native"
-      ]
+      ],
+      "dd": "https://calmatters.digitaldemocracy.org/legislators/blanca-rubio-p-41872"
     },
     {
       "d": 49,
@@ -1570,7 +1607,8 @@
         "aapi",
         "native",
         "progressive"
-      ]
+      ],
+      "dd": "https://calmatters.digitaldemocracy.org/legislators/mike-fong-p-99658"
     },
     {
       "d": 50,
@@ -1608,7 +1646,8 @@
         "latino",
         "native",
         "progressive"
-      ]
+      ],
+      "dd": "https://calmatters.digitaldemocracy.org/legislators/robert-garcia-p-48642"
     },
     {
       "d": 51,
@@ -1645,7 +1684,8 @@
         "jewish",
         "native",
         "progressive"
-      ]
+      ],
+      "dd": "https://calmatters.digitaldemocracy.org/legislators/rick-chavez-zbur-p-99632"
     },
     {
       "d": 52,
@@ -1680,7 +1720,8 @@
         "aapi",
         "women",
         "native"
-      ]
+      ],
+      "dd": "https://calmatters.digitaldemocracy.org/legislators/jessica-caloza-p-116676"
     },
     {
       "d": 53,
@@ -1705,7 +1746,8 @@
         "latino",
         "women",
         "native"
-      ]
+      ],
+      "dd": "https://calmatters.digitaldemocracy.org/legislators/michelle-rodriguez-p-116677"
     },
     {
       "d": 54,
@@ -1735,7 +1777,8 @@
         "native",
         "progressive",
         "problemsolvers"
-      ]
+      ],
+      "dd": "https://calmatters.digitaldemocracy.org/legislators/mark-gonzalez-p-116678"
     },
     {
       "d": 55,
@@ -1791,7 +1834,8 @@
         "black",
         "native",
         "progressive"
-      ]
+      ],
+      "dd": "https://calmatters.digitaldemocracy.org/legislators/isaac-bryan-p-99643"
     },
     {
       "d": 56,
@@ -1824,7 +1868,8 @@
         "latino",
         "women",
         "native"
-      ]
+      ],
+      "dd": "https://calmatters.digitaldemocracy.org/legislators/lisa-calderon-p-99629"
     },
     {
       "d": 57,
@@ -1862,7 +1907,8 @@
         "lgbtq",
         "women",
         "progressive"
-      ]
+      ],
+      "dd": "https://calmatters.digitaldemocracy.org/legislators/sade-elhawary-p-116679"
     },
     {
       "d": 58,
@@ -1915,7 +1961,8 @@
       "endorsedBy": [
         "cayimby",
         "calabor"
-      ]
+      ],
+      "dd": "https://calmatters.digitaldemocracy.org/legislators/phillip-chen-p-41871"
     },
     {
       "d": 60,
@@ -1950,7 +1997,8 @@
         "lgbtq",
         "native",
         "progressive"
-      ]
+      ],
+      "dd": "https://calmatters.digitaldemocracy.org/legislators/corey-jackson-p-99646"
     },
     {
       "d": 61,
@@ -1978,7 +2026,8 @@
         "women",
         "native",
         "progressive"
-      ]
+      ],
+      "dd": "https://calmatters.digitaldemocracy.org/legislators/tina-mckinnor-p-19064"
     },
     {
       "d": 62,
@@ -2014,7 +2063,8 @@
         "latino",
         "lgbtq",
         "problemsolvers"
-      ]
+      ],
+      "dd": "https://calmatters.digitaldemocracy.org/legislators/jose-luis-solache-p-113495"
     },
     {
       "d": 63,
@@ -2039,7 +2089,8 @@
       ],
       "caucuses": [
         "women"
-      ]
+      ],
+      "dd": "https://calmatters.digitaldemocracy.org/legislators/natasha-johnson-p-128804"
     },
     {
       "d": 64,
@@ -2065,7 +2116,8 @@
         "women",
         "native",
         "problemsolvers"
-      ]
+      ],
+      "dd": "https://calmatters.digitaldemocracy.org/legislators/blanca-pacheco-p-99633"
     },
     {
       "d": 65,
@@ -2157,7 +2209,8 @@
       "caucuses": [
         "jewish",
         "native"
-      ]
+      ],
+      "dd": "https://calmatters.digitaldemocracy.org/legislators/josh-lowenthal-p-98459"
     },
     {
       "d": 70,
@@ -2200,7 +2253,8 @@
       "caucuses": [
         "women",
         "native"
-      ]
+      ],
+      "dd": "https://calmatters.digitaldemocracy.org/legislators/kate-sanchez-p-99622"
     },
     {
       "d": 72,
@@ -2255,7 +2309,8 @@
       ],
       "caucuses": [
         "women"
-      ]
+      ],
+      "dd": "https://calmatters.digitaldemocracy.org/legislators/cottie-petrie-norris-p-99251"
     },
     {
       "d": 74,
@@ -2318,7 +2373,8 @@
             "An ethics complaint over moving PAC money into his Assembly account was pending before the FPPC"
           ]
         }
-      ]
+      ],
+      "dd": "https://calmatters.digitaldemocracy.org/legislators/carl-demaio-p-95535"
     },
     {
       "d": 76,
@@ -2354,7 +2410,8 @@
         "women",
         "native",
         "problemsolvers"
-      ]
+      ],
+      "dd": "https://calmatters.digitaldemocracy.org/legislators/darshana-patel-p-116680"
     },
     {
       "d": 77,
@@ -2382,7 +2439,8 @@
       ],
       "caucuses": [
         "women"
-      ]
+      ],
+      "dd": "https://calmatters.digitaldemocracy.org/legislators/tasha-boerner-horvath-p-99624"
     },
     {
       "d": 78,
@@ -2418,7 +2476,8 @@
         "jewish",
         "native",
         "progressive"
-      ]
+      ],
+      "dd": "https://calmatters.digitaldemocracy.org/legislators/christopher-ward-p-19506"
     },
     {
       "d": 79,
@@ -2450,7 +2509,8 @@
         "women",
         "native",
         "progressive"
-      ]
+      ],
+      "dd": "https://calmatters.digitaldemocracy.org/legislators/lashae-sharp-collins-p-116681"
     },
     {
       "d": 80,
@@ -2487,7 +2547,8 @@
         "latino",
         "native",
         "problemsolvers"
-      ]
+      ],
+      "dd": "https://calmatters.digitaldemocracy.org/legislators/david-alvarez-p-51128"
     }
   ]
 }

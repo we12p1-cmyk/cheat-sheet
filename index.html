@@ -346,7 +346,6 @@ let NEW_MEMBER_PHOTOS_FROM = "2026-12-14";
 // data.json (for example  "website": "https://...")
 // and add a row here. Rows with an empty value are skipped.
 const link = (url, text) => '<a href="' + escapeHtml(url) + '" target="_blank" rel="noopener">' + escapeHtml(text) + "</a>";
-const DD_LIST = "https://calmatters.digitaldemocracy.org/legislators";
 const CARD_ROWS = [
   { label: "About",    value: m => {
       const p = PROFILES[m.d]; if (!p) return "";
@@ -370,14 +369,12 @@ const CARD_ROWS = [
       return '<span class="endo' + (state.overlay === id ? " on" : "") + '"' + orgStyle(o) + ' title="' + escapeHtml(o.name) + '">' + orgMark(o) + escapeHtml(o.short || o.name) + "</span>"; }).join("") },
   { label: "Issues",   value: m => Array.isArray(m.issues) && m.issues.length
       ? '<ul class="bul">' + m.issues.map(x => "<li>" + escapeHtml(typeof x === "string" ? x : (x.name || x.title || "")) + "</li>").join("") + "</ul>" : "" },
-  // Link out to CalMatters Digital Democracy for votes, bills and money (we link, we don't copy).
-  // Put a member's own profile URL in data.json as "dd" to link straight to it; otherwise returning
-  // members get the legislator list. New members get no link until they have a profile.
-  { label: "Votes & money", value: m => {
-      const url = m.dd || (m.isNew ? "" : DD_LIST); if (!url) return "";
-      return '<a class="ddbtn" href="' + escapeHtml(url) + '" target="_blank" rel="noopener">' +
-        (m.dd ? "See votes, bills &amp; money" : "Look up " + escapeHtml(m.name)) + ' on CalMatters Digital Democracy <span aria-hidden="true">↗</span></a>' +
-        '<br><small>Opens their site in a new tab. Not affiliated with this map.</small>'; } }
+  // Learn more: links to the member's own CalMatters Digital Democracy profile (data.json "dd").
+  // Only members with a profile get the button; we link, we don't copy.
+  { label: "Learn more", value: m => {
+      if (!m.dd || m.isNew) return "";
+      return '<a class="ddbtn" href="' + escapeHtml(m.dd) + '" target="_blank" rel="noopener">Learn more on CalMatters Digital Democracy <span aria-hidden="true">↗</span></a>' +
+        '<br><small>Votes, bills and money. Opens their site in a new tab. Not affiliated with this map.</small>'; } }
   // { label: "Website",    value: m => m.website ? '<a href="' + escapeHtml(m.website) + '" target="_blank" rel="noopener">Official site</a>' : "" },
 ];
 
